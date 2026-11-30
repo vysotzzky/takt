@@ -39,7 +39,7 @@ erDiagram
     }
 ```
 
-Zdjęcia JPEG trafiają do prywatnego zasobnika `takt-evidence`. Pole `evidence.photo_path` wskazuje plik. Polityka odczytu Storage wymaga widocznego powiązania w `evidence`, dlatego przypadkowy lub niepowiązany plik nie jest dostępny dla aplikacji.
+Zdjęcia JPEG trafiają do prywatnego zasobnika `takt-evidence`. Pole `evidence.photo_path` wskazuje plik. Polityka odczytu Storage wymaga widocznego powiązania w `evidence`, a właściciel może również usunąć własny niepowiązany plik po zarejestrowaniu jego odrzucenia.
 
 | Dane | Aktywny pracownik | Aktywny administrator |
 | --- | --- | --- |
@@ -48,3 +48,5 @@ Zdjęcia JPEG trafiają do prywatnego zasobnika `takt-evidence`. Pole `evidence.
 | Zdjęcia | Pliki powiązane z własnymi potwierdzeniami | Pliki powiązane z potwierdzeniami zespołu |
 
 Pierwsza migracja nadaje przeglądarce odczyt zgodny z RLS. Druga migracja umożliwia aktywnemu pracownikowi przesłanie zdjęcia do jego katalogu i zapis zmiany przez funkcję record_shift_event. Unikatowy indeks ogranicza konto do jednej otwartej zmiany. Klucz `request_id` zabezpiecza ponowienie, a ograniczenie `(shift_id, kind)` dopuszcza najwyżej jedno potwierdzenie rozpoczęcia i jedno zakończenia na zmianę. Czasy są przechowywane jako `timestamptz`. Interfejs prezentuje je w strefie `Europe/Warsaw`.
+
+Trzecia migracja dodaje do potwierdzenia czas urządzenia (device_at) i odbioru (received_at). record_captured_shift zapisuje czas zdarzenia także przy opóźnionym przesłaniu. Baza sprawdza kolejność i datę oraz rozpoznaje ponowione potwierdzenia.

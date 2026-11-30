@@ -17,8 +17,9 @@ Postęp prac jest widoczny na [publicznej tablicy Takt](https://github.com/users
 - [x] Dodać pulpit pracownika, start i koniec zmiany oraz licznik.
 - [x] Zebrać zdjęcie z aparatu, lokalizację, dokładność i czas potwierdzenia dla początku oraz końca zmiany.
 - [x] Powiązać prywatny plik JPEG z potwierdzeniem w PostgreSQL.
-- [ ] Rozszerzyć ponowienie w otwartym formularzu o trwałą kolejkę po zamknięciu strony i obsługę osieroconych plików.
-- [ ] Sprawdzić interfejs na telefonie i komputerze, dodać PWA i nagrać pełny przebieg zmiany.
+- [x] Rozszerzyć ponowienie w otwartym formularzu o trwałą kolejkę po zamknięciu strony i obsługę osieroconych plików.
+- [x] Dodać PWA oraz lokalny dostęp HTTPS. Sprawdzić pełną zmianę z utratą sieci w Chromium w emulacji telefonu oraz układ na tablecie i komputerze. Udostępnić demonstrację.
+- [ ] Odbiór na sprzęcie: sprawdzić instalację z menu i systemowe uprawnienia na fizycznym Androidzie oraz iPhonie.
 
 ## Tydzień 3
 

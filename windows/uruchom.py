@@ -1,5 +1,11 @@
 """Otwiera lokalną, skompilowaną wersję Takt. Wymaga wyłącznie Pythona 3.8+."""
+import argparse
 import hashlib
+import ipaddress
+import os
+import socket
+import ssl
+import threading
 import mimetypes
 import webbrowser
 from functools import partial
@@ -35,7 +41,26 @@ class TaktHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+def choose_address():
+    try:
+        values = socket.getaddrinfo(socket.gethostname(), None, family=socket.AF_INET)
+    except OSError:
+        values = []
+    networks = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+    candidates = sorted({v[4][0] for v in values if any(ipaddress.ip_address(v[4][0]) in n for n in networks)})
+    print("IPv4 komputera: " + (", ".join(candidates) or "sprawdz ipconfig"))
+    default = candidates[0] if len(candidates) == 1 else ""
+    raw = input("Adres Wi-Fi / Ethernet [" + default + "]: ").strip() or default
+    ip = ipaddress.IPv4Address(raw)
+    if not any(ip in network for network in networks):
+        raise ValueError("Wybierz prywatny adres IPv4 karty Wi-Fi lub Ethernet.")
+    return str(ip)
+
+
 def main():
+    options = argparse.ArgumentParser()
+    options.add_argument("--telefon", action="store_true")
+    args = options.parse_args()
     index = ROOT / "index.html"
     if not index.is_file():
         print("Rozpakuj caly ZIP i uruchom START_TAKT.cmd z rozpakowanego folderu.")
@@ -44,9 +69,21 @@ def main():
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("text/css", ".css")
     handler = partial(TaktHandler, directory=str(ROOT))
+    host = choose_address() if args.telefon else HOST
+    port = 8443 if args.telefon else PORT
+    if args.telefon:
+        from local_tls import make_certificates
+        private_dir = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "Takt" / "https" / host
+        ca, cert, key, fingerprint = make_certificates(private_dir, host)
+        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls.minimum_version = ssl.TLSVersion.TLSv1_2
+        tls.load_cert_chain(cert, key)
     try:
-        server = ThreadingHTTPServer((HOST, PORT), handler)
+        server = ThreadingHTTPServer((host, port), handler)
     except OSError:
+        if args.telefon:
+            print("Nie mozna otworzyc portu 8443 na tym adresie. Sprawdz IPv4 i poprzednie okno Takt.")
+            return 1
         try:
             opener = build_opener(ProxyHandler({}))
             with opener.open(URL + MARKER, timeout=2) as response:
@@ -61,9 +98,16 @@ def main():
         return 1
     with server:
         server.build_id = build_id
-        print("Takt dziala na tym komputerze: " + URL, flush=True)
+        if args.telefon:
+            server.socket = tls.wrap_socket(server.socket, server_side=True)
+            print("Skopiuj na telefon publiczny certyfikat: " + str(ca))
+            print("SHA-256: " + fingerprint.hex(":").upper())
+            print("Adres na telefonie (ta sama siec Wi-Fi): https://" + host + ":" + str(port), flush=True)
+        else:
+            print("Takt dziala na tym komputerze: " + URL, flush=True)
         print("Zostaw to okno otwarte. Aby zatrzymac serwer, nacisnij Ctrl+C.", flush=True)
-        webbrowser.open(URL)
+        if not args.telefon:
+            threading.Thread(target=webbrowser.open, args=(URL,), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -72,4 +116,8 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, ImportError) as exc:
+        print("Blad uruchomienia: " + str(exc))
+        raise SystemExit(1)

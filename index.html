@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#192737">
   <meta name="description" content="Takt – rejestr czasu pracy">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <title>Takt · Rejestr czasu pracy</title>
   <script type="module" src="/src/main.js"></script>
 </head>
@@ -43,6 +45,9 @@
       <div id="elapsed" class="elapsed" aria-label="Czas zmiany">00:00:00</div>
       <p id="shift-time"></p>
       <button type="button" id="shift-action" disabled>Rozpocznij zmianę</button>
+      <p id="queue-status" role="status"></p>
+      <button id="queue-retry" class="secondary" type="button" hidden>Ponów synchronizację</button>
+      <button id="queue-discard" class="secondary" type="button" hidden>Odrzuć konfliktowy wpis</button>
       <div id="recent-proof"></div>
     </div>
   </template>

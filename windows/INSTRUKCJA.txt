@@ -1,40 +1,71 @@
-TAKT — wersja testowa na komputer z Windows
-Tydzień 2 praktyk · etap 1–2
+TAKT | Rejestr czasu pracy | Tydzień 2
+Wersja testowa dla Windows 10/11 x64, Androida i iPhone’a.
 
-URUCHOMIENIE
-1. Kliknij ZIP prawym przyciskiem i wybierz „Wyodrębnij wszystkie”.
-2. Otwórz rozpakowany folder Takt i dwukrotnie kliknij START_TAKT.cmd.
-   Do uruchomienia potrzebny jest Python 3.8 lub nowszy. Jeśli korzystasz
-   z poprzedniego lokalnego Takt, możesz użyć dotychczasowego Pythona.
-3. Pojawi się okno serwera i strona w przeglądarce. Adres na tym komputerze
-   to http://127.0.0.1:8785. Możesz wkleić go do Chrome lub Edge.
-4. Zaloguj się jako pracownik. Dane są w KONTA_TESTOWE.txt z przekazanej
-   osobno prywatnej paczki demonstracyjnej. Konto panelu Supabase służy
-   do zarządzania projektem. Do rejestracji zmiany użyj konta aplikacji.
+KOMPUTER
+1. Rozpakuj cały ZIP (prawy przycisk myszy → Wyodrębnij wszystkie).
+2. W folderze Takt kliknij START_TAKT.cmd. Paczka zawiera Python dla Windows
+   x64. Do jej uruchomienia wystarczy rozpakowanie plików.
+3. Zostaw czarne okno otwarte. Jeśli przeglądarka sama się nie otworzy,
+   wklej w jej pasek adresu http://127.0.0.1:8785.
+4. Zaloguj się przez internet kontem pracownika z prywatnej paczki demonstracyjnej.
+   Poczekaj na status zmiany. Używaj fikcyjnego konta i zdjęć obiektu testowego.
+5. Aby zatrzymać serwer, kliknij czarne okno i naciśnij Ctrl+C.
+   Zarejestrowana zmiana trwa do zapisania jej zakończenia w aplikacji.
 
-PIERWSZA ZMIANA
-1. Kliknij „Rozpocznij zmianę”, następnie „Włącz kamerę”. Zezwól na jej
-   użycie, skieruj ją na kartkę testową i kliknij „Zrób zdjęcie”.
-2. Kliknij „Pobierz lokalizację” i zezwól na dostęp. Zobaczysz dokładność
-   w metrach oraz link otwierający miejsce w Google Maps.
-3. Kliknij „Zapisz potwierdzenie”. Status zmieni się na „W pracy”.
-   Licznik liczy od chwili zapisu przez serwer i wraca po odświeżeniu.
-4. Na koniec kliknij „Zakończ zmianę”. Wykonaj drugie zdjęcie, pobierz
-   lokalizację i zapisz. Pulpit pokaże „Poza pracą”, godziny oraz długość
-   ostatniej zmiany. Daty i godziny są podawane w strefie Europe/Warsaw.
-5. Na wspólnym komputerze kliknij „Wyloguj się”. Aby zatrzymać lokalny
-   serwer, kliknij jego okno i naciśnij Ctrl+C. Wyłączenie komputera,
-   serwera lub przeglądarki nie kończy rozpoczętej zmiany.
+TELEFON LUB TABLET W TEJ SAMEJ SIECI WI-FI
+1. Na komputerze uruchom START_TELEFON.cmd. Wybierz adres IPv4 karty połączonej
+   z tą samą siecią co telefon. Jeśli pojawi się pytanie Zapory Windows,
+   dostęp do tego serwera jest potrzebny w używanej sieci prywatnej.
+2. Okno pokaże adres HTTPS i ścieżkę do TAKT-CA.crt. To publiczny certyfikat
+   wystawiony na Twoim komputerze dla lokalnego serwera. Na własny telefon
+   przenieś wskazany plik .crt przez zaufany kanał (np. USB lub AirDrop).
+   W folderze komputera znajduje się też prywatny klucz serwera. Zostaje na komputerze.
+3. Android: w Ustawieniach wyszukaj „Zainstaluj certyfikat”, wybierz
+   „Certyfikat CA”, wskaż TAKT-CA.crt i potwierdź blokadą ekranu.
+   Nazwy menu zależą od producenta urządzenia.
+   iPhone / iPad: otwórz plik, zaakceptuj pobranie profilu, a następnie
+   w Ustawieniach otwórz „Pobrano profil” i wybierz „Instaluj”.
+   W Ustawienia → Ogólne → To urządzenie → Ustawienia zaufania certyfikatów
+   włącz pełne zaufanie dla tego konkretnego lokalnego certyfikatu Takt.
+4. Otwórz w Chrome na Androidzie lub w Safari na iPhonie dokładny adres
+   https://...:8443 z okna komputera. Gdy certyfikat jest poprawnie zainstalowany,
+   strona otworzy się przez zaufane HTTPS. Zaloguj się i poczekaj na status.
+5. Instalacja na ekranie początkowym: w Chrome wybierz menu ⋮ →
+   „Dodaj do ekranu głównego” / „Zainstaluj aplikację”. W Safari wybierz
+   Udostępnij → „Do ekranu początkowego” i opcję otwierania jako aplikacja,
+   jeśli jest widoczna. Do pierwszego logowania potrzebny jest internet.
+   Jeśli otwierasz ikonę pierwszy raz, zaloguj się także w tym widoku.
+6. Używaj tego samego adresu, przeglądarki i profilu. Po zmianie IPv4 powstaje
+   nowy adres i certyfikat. Przed zmianą zsynchronizuj kolejkę pod starym adresem.
+   Po zakończeniu testów możesz usunąć lokalny certyfikat z telefonu.
 
-WARUNKI TESTU
-Na komputerze uruchamia się strona. Logowanie, czas i dane obsługuje testowy
-projekt Supabase przez internet. Potrzebna jest kamera i działająca lokalizacja.
-Jeśli lokalizacja jest niedostępna, włącz usługi lokalizacji w ustawieniach
-prywatności Windows i zezwól przeglądarce na dostęp. Dokładność zależy
-od urządzenia. Przy braku zdjęcia lub lokalizacji zmiana nie zostanie zapisana.
-Przeglądarka pyta o dane przy potwierdzaniu zdarzenia. Nie śledzi drogi
-pracownika pomiędzy rozpoczęciem a zakończeniem zmiany.
+PRÓBA CAŁEJ ZMIANY
+1. Kliknij „Rozpocznij zmianę” → „Włącz kamerę” → „Zrób zdjęcie”.
+2. Kliknij „Pobierz lokalizację”. Zezwól przeglądarce na użycie kamery
+   i lokalizacji. Zobaczysz dokładność w metrach i link do Google Maps.
+3. Kliknij „Zapisz potwierdzenie”. Pulpit pokaże „W pracy” i licznik.
+4. Kliknij „Zakończ zmianę”, zrób drugie zdjęcie, pobierz lokalizację i zapisz.
+   Pulpit pokaże „Poza pracą”, długość zmiany, godziny i linki do obu miejsc.
 
-Na tym etapie konto administratora umożliwia logowanie i sprawdzenie roli.
-Panel historii zespołu, eksport CSV, instalacja PWA i trwała kolejka
-offline są zaplanowane w kolejnych etapach.
+PRÓBA UTRATY SIECI
+Po pierwszym zalogowaniu, wczytaniu pulpitu i zapisaniu plików aplikacji
+przez przeglądarkę możesz odłączyć internet. Zdjęcie i dane potwierdzenia
+zostaną zapisane w pamięci urządzenia. Liczba oczekujących potwierdzeń na
+pulpicie pokazuje, ile jeszcze nie dotarło do serwera. Możesz zamknąć aplikację
+i wrócić do niej w tym samym profilu z ważną sesją. System urządzenia musi
+nadal móc ustalić położenie. Po powrocie sieci otwórz aplikację na tym samym
+koncie. Synchronizacja ruszy sama, dostępny jest też przycisk „Ponów synchronizację”.
+Poczekaj, aż komunikat o oczekujących wpisach zniknie. Godzina rozpoczęcia
+i zakończenia pochodzi z momentu potwierdzenia, a baza zapisuje osobno chwilę
+odbioru. W trakcie testów włącz automatyczną godzinę w systemie.
+Przy wygasłej sesji zaloguj się ponownie przez internet na to samo konto.
+Usunięcie danych przeglądarki, profilu lub aplikacji może usunąć oczekujące
+potwierdzenia. Nie korzystaj z trybu prywatnego.
+
+GDY STRONA SIĘ NIE OTWIERA
+Komputer: w przypadku komunikatu o zajętym porcie zamknij poprzednie okno
+serwera Takt przez Ctrl+C i uruchom nową wersję. Jeżeli widzisz komunikat
+o braku plików, rozpakuj ponownie cały ZIP do jednego folderu.
+Telefon: upewnij się, że działa START_TELEFON.cmd, adres zawiera https i :8443,
+oba urządzenia są w tej samej sieci i telefon ufa aktualnemu certyfikatowi.
+Sieć gościnna może ograniczać połączenia między urządzeniami.

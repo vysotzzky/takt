@@ -31,7 +31,7 @@ test("Migracja izoluje dane oraz zdjęcia i pilnuje podstawowych reguł zmiany",
     alter table storage.objects enable row level security;
     grant usage on schema auth, storage to anon, authenticated;
     grant execute on function auth.uid() to anon, authenticated;
-    grant select, insert on storage.objects to anon, authenticated;
+    grant select, insert, delete on storage.objects to anon, authenticated;
   `);
   for (const file of (await readdir(migrations)).filter(name => name.endsWith(".sql")).sort()) {
     await db.exec(await readFile(new URL(file, migrations), "utf8"));
@@ -121,6 +121,32 @@ test("Migracja izoluje dane oraz zdjęcia i pilnuje podstawowych reguł zmiany",
   assert.equal((await db.query("select ended_at >= started_at as ended from public.shifts where id=$1", [newShift])).rows[0].ended,true);
   await asAuthenticated(bob);
   assert.equal((await db.query("select id from public.evidence where shift_id=$1", [newShift])).rows.length,0);
+  await asAuthenticated(bob);
+  const capture = (kind,key,shift,local,when) => db.query(
+    "select public.record_captured_shift($1,$2,$3,$4,52,19,8,$5) as id",[kind,key,shift,local,when]);
+  const eventA = "42000000-0000-4000-8000-000000000001";
+  const eventB = "42000000-0000-4000-8000-000000000002";
+  const eventC = "42000000-0000-4000-8000-000000000003";
+  const eventD = "42000000-0000-4000-8000-000000000004";
+  await upload(bob,eventA);
+  const now = (await db.query("select clock_timestamp() as t")).rows[0].t;
+  const stopTime = new Date(new Date(now).getTime()).toISOString();
+  await capture("stop",eventA,secondShift,null,stopTime);
+  const nextTime = (await db.query("select clock_timestamp() as t")).rows[0].t.toISOString();
+  await upload(bob,eventB);
+  const started = (await capture("start",eventB,null,null,nextTime)).rows[0].id;
+  assert.equal((await capture("start",eventB,null,null,nextTime)).rows[0].id,started);
+  await upload(bob,eventC);
+  assert.equal((await capture("stop",eventC,null,eventB,nextTime)).rows[0].id,started);
+  assert.equal((await db.query("select count(*)::int as n from public.evidence where shift_id=$1 and received_at>=recorded_at and device_at=$2",[started,nextTime])).rows[0].n,2);
+  await assert.rejects(capture("start",eventB,null,null,"2024-01-01"),/event_conflict/);
+  await upload(bob,eventD);
+  await assert.rejects(capture("start",eventD,null,null,"2100-01-01"),/invalid_clock/);
+  assert.equal((await db.query("select public.discard_unlinked($1) as ok",[eventC])).rows[0].ok,false);
+  await db.query("select public.discard_unlinked($1)",[eventD]);
+  await assert.rejects(record("start",eventD),/event_discarded/);
+  assert.equal((await db.query("delete from storage.objects where name=$1 returning name",[bob+"/"+eventD+".jpg"])).rows.length,1);
+  assert.equal((await db.query("delete from storage.objects where name=$1 returning name",[bob+"/"+eventB+".jpg"])).rows.length,0);
   for (const account of [blocked, admin]) {
     await asAuthenticated(account);
     await assert.rejects(record("start", key3), {code:"42501"});

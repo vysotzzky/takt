@@ -2,8 +2,9 @@
 
 Pracownik loguje się, rozpoczyna i kończy zmianę. Przy każdej z tych czynności robi zdjęcie i pobiera lokalizację z dokładnością w metrach. Pulpit pokazuje status, licznik, godziny w strefie Europe/Warsaw i link do Google Maps. Początek i koniec zapisują się w PostgreSQL, a zdjęcia w prywatnym Supabase Storage.
 
-Wersja testowa obejmuje pierwsze dwa punkty tygodnia 2. Konto administratora ma uprawnienia odczytu danych zespołu przez RLS. Panel historii, eksport CSV, PWA i trwała obsługa pracy bez sieci są w planie.
+Wersja z końca tygodnia 2 działa jako PWA. Potwierdzenia pozostają na urządzeniu po utracie sieci i zamknięciu przeglądarki. Po powrocie połączenia aplikacja wysyła je w kolejności, także gdy pracownik rozpoczął i zakończył zmianę offline. Kolejnym etapem jest panel administratora i eksport CSV.
 
+- [Demonstracja mobilna i wyniki testów tygodnia 2](docs/tydzien-2.md)
 - [Model bazy i diagram](docs/model.md)
 - [Demonstracja logowania, makiety ekranów i lista operacji](docs/widoki-i-operacje.md)
 - [Plan prac i backlog](docs/plan.md)
@@ -12,11 +13,13 @@ Wersja testowa obejmuje pierwsze dwa punkty tygodnia 2. Konto administratora ma 
 
 ### Gotowa paczka na Windows
 
-Rozpakuj przekazany ZIP i uruchom `Takt/START_TAKT.cmd`. Potrzebujesz Pythona 3.8 lub nowszego, internetu, kamery i włączonej lokalizacji. Strona otworzy się na tym komputerze pod adresem `http://127.0.0.1:8785`. Plik startowy korzysta z gotowej kompilacji. Dane kont testowych przekazano osobno. Aby wyłączyć serwer, naciśnij Ctrl+C w jego oknie. [Instrukcja obsługi wersji na komputer](windows/INSTRUKCJA.txt)
+Rozpakuj cały ZIP. Na komputerze otwórz `Takt/START_TAKT.cmd` i pozostaw jego okno otwarte. Jeśli karta nie otworzy się automatycznie, wpisz `http://127.0.0.1:8785`. Paczka dla Windows 10/11 x64 zawiera interpreter Pythona oraz biblioteki potrzebne do lokalnego HTTPS.
+
+Aby korzystać z telefonu lub tabletu w tej samej sieci Wi-Fi, uruchom na komputerze `START_TELEFON.cmd`. Na urządzeniu zainstaluj wygenerowany lokalnie publiczny certyfikat, a następnie otwórz adres HTTPS z okna serwera. [Połączenie, instalacja PWA i zatrzymanie serwera](windows/INSTRUKCJA.txt)
 
 ### Projekt Supabase
 
-1. Użyj projektu testowego `takt-dev`, w którym zastosowano obie migracje, lub zastosuj pliki SQL z katalogu `supabase/migrations/` w swoim projekcie w kolejności nazw.
+1. Użyj projektu testowego `takt-dev`, w którym zastosowano trzy migracje, lub zastosuj pliki SQL z katalogu `supabase/migrations/` w swoim projekcie w kolejności nazw.
 2. W ustawieniach **Authentication** zostaw włączone logowanie e-mailem i hasłem oraz wyłącz otwartą rejestrację użytkowników.
 3. W **Authentication → Users** utwórz dwa konta testowe. Użyj adresów e-mail pod swoją kontrolą i ustaw hasła w panelu. Skopiuj UUID obu kont.
 4. W **SQL Editor** dodaj profile, podstawiając UUID swoich kont testowych.
@@ -56,4 +59,4 @@ npm run build
 Testy uruchamiają migrację w lokalnym PostgreSQL przez PGlite z odpowiednikami tabel Auth i Storage. Sprawdzają RLS, prywatność zdjęć, blokadę konta oraz unikatowość otwartej zmiany i powtórzonego potwierdzenia. Wynik logowania obu ról do projektu testowego i zrzuty ekranów opisano w [demonstracji](docs/widoki-i-operacje.md). W tym repozytorium używamy wyłącznie danych testowych.
 
 
-Aby samodzielnie odtworzyć paczkę po `npm run build`, skopiuj zawartość katalogu `dist` do `windows/aplikacja` i otwórz `windows/START_TAKT.cmd`.
+Aby uruchomić kod z GitHuba za pomocą skryptów dla Windows, po `npm run build` skopiuj zawartość `dist` do `windows/aplikacja`. Skrypt komputerowy może skorzystać z systemowego Pythona. Do wersji z telefonem zainstaluj zależność w tym samym interpreterze przez `py -3 -m pip install cryptography==50.0.0` (Python 3.13). W gotowym ZIP-ie oba składniki są dołączone.

@@ -39,15 +39,14 @@ Historia pozwoli wybrać miesiąc i pracownika, otworzyć szczegóły potwierdze
 | Zdjęcie | Przeglądarka, getUserMedia | Po kliknięciu aparatu pracownik zatwierdza pojedynczą klatkę JPEG. Ścieżka dźwiękowa jest wyłączona. |
 | Lokalizacja | Przeglądarka, getCurrentPosition | Jednorazowy odczyt szerokości, długości i deklarowanej dokładności w metrach. |
 | Przesłanie zdjęcia | Supabase Storage, bucket takt-evidence | Aktywny pracownik zapisuje JPEG we własnym katalogu pod identyfikatorem zdarzenia. |
-| Początek lub koniec | Data API, RPC record_shift_event | Baza sprawdza konto i zdjęcie, po czym zapisuje zmianę i potwierdzenie w jednej transakcji. Oba rekordy mają ten sam czas serwera. |
-| Ponowienie | Ten sam identyfikator w otwartym formularzu | Utrata odpowiedzi z serwera pozwala ponowić ten sam zapis. Odświeżenie strony przed zakończeniem zapisu usuwa formularz. |
+| Początek lub koniec | Data API, RPC record_captured_shift | Baza sprawdza konto i zdjęcie, po czym zapisuje zmianę i potwierdzenie w jednej transakcji. Czas potwierdzenia i czas jego odbioru w bazie są rejestrowane osobno. |
+| Ponowienie | Stały identyfikator zapisany na urządzeniu | Utrata odpowiedzi z serwera pozwala ponowić ten sam zapis. Po naciśnięciu zapisu kolejka IndexedDB przechowuje potwierdzenie po odświeżeniu. |
 
-W trakcie testów korzystaj z fikcyjnych kont i zdjęć obiektu testowego. Wersja na komputer wymaga połączenia z Supabase. Przesłanie zdjęcia poprzedza transakcję w bazie. Jeśli po przesłaniu pliku zamkniesz formularz przed zapisem, w prywatnym zasobniku może pozostać niepowiązany plik. Trwałe ponawianie i sprzątanie takich plików należą do dalszej części etapu.
+Pierwsze logowanie i pobranie stanu wymagają internetu. Potem oba potwierdzenia można zapisać offline. Szczegóły synchronizacji i sprzątania plików opisano w [raporcie](tydzien-2.md).
 
 ## Pozostałe operacje
 
 | Etap | Operacja | Wynik |
 | --- | --- | --- |
-| 2 | Wznowienie po ponownym otwarciu aplikacji | Kolejka zachowa niezapisane potwierdzenie przy braku sieci. |
 | 3 | Historia zespołu i eksport CSV | Administrator wybierze miesiąc i pracownika oraz pobierze raport. |
 | 3 | Zarządzanie zespołem | Administrator utworzy lub zmieni konto, zablokuje je, przywróci dostęp lub rozpocznie reset hasła. |

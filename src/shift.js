@@ -1,3 +1,4 @@
+import { accountState, applyEvent, projected, enqueue, sendEvent, discardEvent } from "./outbox.js";
 const warsaw = new Intl.DateTimeFormat("pl-PL", {
   timeZone: "Europe/Warsaw", dateStyle: "short", timeStyle: "medium",
 });
@@ -24,27 +25,27 @@ export function mountShift(section, client, user) {
   section.querySelector("#sign-out").before(panel);
   const find = selector => section.querySelector(selector);
   const status = find("#shift-status"), clock = find("#elapsed"), action = find("#shift-action");
-  let last, clearEditor, timer, version = 0, mounted = true;
+  const note = find("#queue-status"), retry = find("#queue-retry"), discard = find("#queue-discard");
+  let last, state, clearEditor, mounted = true, running = false, again = false;
+  const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("takt-"+user) : null;
 
   function tick() {
     clock.textContent = last ? elapsed(Date.parse(last.started_at), last.ended_at ? Date.parse(last.ended_at) : Date.now()) : "00:00:00";
   }
-  async function refresh() {
-    const current = ++version;
-    action.disabled = true;
-    const { data, error } = await client.from("shifts")
-      .select("id,started_at,ended_at,evidence(kind,latitude,longitude,accuracy_m)")
-      .eq("employee_id", user).order("started_at", { ascending: false }).limit(1).maybeSingle();
-    if (!mounted || current !== version) return;
-    if (error) {
-      status.textContent = "Nie udało się pobrać zmiany. Sprawdź połączenie.";
-      action.textContent = "Odśwież status"; action.onclick = refresh; action.disabled = false;
-      return;
-    }
-    last = data;
+  function render(current, detail = "") {
+    if (!mounted) return;
+    state = current; last = projected(current);
     const active = last && !last.ended_at;
-    status.textContent = active ? "W pracy" : "Poza pracą";
+    const pending = current.pending.length;
+    status.textContent = !current.known ? "Pobieranie zmiany…" : active ? "W pracy" : "Poza pracą";
     status.className = active ? "active-state" : "";
+    const conflict = current.pending[0]?.conflict;
+    const info = pending ? "Na urządzeniu · oczekujące potwierdzenia: " + pending + ". " : "";
+    note.textContent = info + (conflict ? "Zdarzenie koliduje ze stanem serwera lub godziną urządzenia. Sprawdź godzinę i ponów albo odrzuć ten wpis." :
+      detail || (!navigator.onLine ? "Brak sieci. Synchronizacja wznowi się po połączeniu." : ""));
+    retry.hidden = !pending && !detail;
+    discard.hidden = !conflict;
+    action.disabled = !current.known || Boolean(conflict);
     action.textContent = active ? "Zakończ zmianę" : "Rozpocznij zmianę";
     find("#shift-time").textContent = last ? (active
       ? "Początek · " + warsaw.format(new Date(last.started_at))
@@ -57,26 +58,92 @@ export function mountShift(section, client, user) {
       line.append(item.kind === "start" ? "Początek · " : "Koniec · ", ...place(item.latitude, item.longitude, item.accuracy_m));
       log.append(line);
     }
-    action.disabled = false;
-    action.onclick = () => {
-      if (clearEditor) return;
-      action.hidden = true;
-      clearEditor = openProof(section, client, user, active ? last.id : null, () => {
-        clearEditor = undefined; action.hidden = false; refresh();
-      });
-    };
   }
-  const onFocus = () => { if (!document.hidden && !clearEditor && mounted) refresh(); };
-  timer = setInterval(tick, 1000);
+  async function sync() {
+    if (!mounted) return;
+    if (running) { again = true; return; }
+    running = true;
+    let head;
+    try {
+      let current = await accountState(user);
+      render(current);
+      if (!navigator.onLine || !mounted) return;
+      while (current.pending.length && mounted) {
+        head = current.pending[0];
+        const shiftId = await sendEvent(client, user, head);
+        current = await accountState(user, s => {
+          if (s.pending[0]?.id !== head.id) return false;
+          s.last = applyEvent(s.last, head, shiftId);
+          s.pending.shift();
+        });
+        render(current);
+        channel?.postMessage("changed");
+        head = null;
+      }
+      if (!mounted) return;
+      const revision = current.revision;
+      const {data, error} = await client.from("shifts")
+        .select("id,started_at,ended_at,evidence(kind,request_id,latitude,longitude,accuracy_m)")
+        .eq("employee_id",user).order("started_at",{ascending:false}).limit(1).maybeSingle();
+      if (error) throw error;
+      current = await accountState(user,s => {
+        if (s.revision !== revision || s.pending.length) return false;
+        s.last = data; s.known = true;
+      });
+      render(current);
+    } catch (error) {
+      try {
+        const conflict = head && ["shift_changed","event_conflict","invalid_clock","invalid_event","event_discarded"].includes(error.message);
+        const current = await accountState(user, conflict ? s => {
+          if (s.pending[0]?.id !== head.id) return false;
+          s.pending[0].conflict = true;
+        } : undefined);
+        render(current, "Nie udało się połączyć lub konto wymaga ponownego logowania. Ponów synchronizację.");
+      } catch { note.textContent = "Pamięć aplikacji jest niedostępna. Zezwól przeglądarce na zapis danych."; }
+    } finally {
+      running = false;
+      if (again) { again = false; sync(); }
+    }
+  }
+  action.onclick = () => {
+    if (clearEditor || !state?.known) return;
+    action.hidden = true;
+    clearEditor = openProof(section, user, last && !last.ended_at ? last.id : null, () => {
+      clearEditor = undefined; action.hidden = false; sync();
+    }, current => { render(current); channel?.postMessage("changed"); });
+  };
+  retry.onclick = sync;
+  discard.onclick = async () => {
+    const event = state?.pending[0];
+    if (!event?.conflict || running || !navigator.onLine) return;
+    if (!window.confirm("Odrzucić to konfliktowe potwierdzenie i jego niepowiązane zdjęcie?")) return;
+    running = true;
+    try {
+      if (await discardEvent(client,user,event)) {
+        await accountState(user,s => {
+          if (s.pending[0]?.id !== event.id) return false;
+          s.pending.shift(); s.known = false;
+        });
+        channel?.postMessage("changed");
+      }
+    } catch { note.textContent = "Nie udało się usunąć potwierdzenia. Wróć po połączeniu z internetem."; }
+    finally { running = false; sync(); }
+  };
+  const onFocus = () => { if (!document.hidden) sync(); };
+  const timer = setInterval(tick, 1000);
+  const reconnect = setInterval(() => { if (navigator.onLine && !document.hidden && state?.pending.length && !state.pending[0].conflict) sync(); },30000);
+  if (channel) channel.onmessage = async () => { try { render(await accountState(user)); } catch { /* next sync will retry */ } };
   document.addEventListener("visibilitychange", onFocus);
-  refresh();
+  window.addEventListener("online",sync); window.addEventListener("offline",sync);
+  sync();
   return () => {
-    mounted = false; clearInterval(timer); clearEditor?.();
+    mounted = false; clearInterval(timer); clearInterval(reconnect); clearEditor?.(); channel?.close();
     document.removeEventListener("visibilitychange", onFocus);
+    window.removeEventListener("online",sync); window.removeEventListener("offline",sync);
   };
 }
 
-function openProof(section, client, user, shiftId, onClose) {
+function openProof(section, user, shiftId, onClose, onStored) {
   const editor = document.querySelector("#proof-editor").content.firstElementChild.cloneNode(true);
   section.querySelector("#shift-action").after(editor);
   const get = selector => editor.querySelector(selector);
@@ -86,7 +153,7 @@ function openProof(section, client, user, shiftId, onClose) {
   const signOut = section.querySelector("#sign-out");
   title.textContent = shiftId ? "Potwierdź koniec zmiany" : "Potwierdź początek zmiany";
   title.focus();
-  let stream, photo, coords, imageUrl, disposed = false, submitted = false, uploaded = false;
+  let stream, photo, coords, imageUrl, disposed = false, submitted = false;
   const request = crypto.randomUUID();
   const stopCamera = () => { stream?.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; video.hidden = true; };
   function dispose() {
@@ -146,24 +213,15 @@ function openProof(section, client, user, shiftId, onClose) {
     submitted = true; save.disabled = true; photoButton.disabled = true; geoButton.disabled = true;
     cancel.disabled = true; signOut.disabled = true; saveStatus.textContent = "Zapisywanie…";
     try {
-      if (!uploaded) {
-        const result = await client.storage.from("takt-evidence").upload(user + "/" + request + ".jpg", photo, {contentType:"image/jpeg", upsert:false});
-        if (result.error && !["409", "Duplicate", "ResourceAlreadyExists"].includes(String(result.error.statusCode))
-          && !["Duplicate", "ResourceAlreadyExists"].includes(result.error.code)) throw result.error;
-        uploaded = true;
-      }
-      const {error} = await client.rpc("record_shift_event", {event_kind:shiftId ? "stop":"start", event_id:request,
-        expected_shift:shiftId, lat:coords.latitude, lng:coords.longitude, accuracy:coords.accuracy});
-      if (error) throw error;
-      if (!disposed) close();
-    } catch (e) {
+      const current = await enqueue(user, {id:request, kind:shiftId ? "stop":"start", target:shiftId,
+        photo, lat:coords.latitude, lng:coords.longitude, accuracy:coords.accuracy, at:new Date().toISOString()});
+      if (!disposed) { onStored(current); close(); }
+    } catch (error) {
       if (disposed) return;
-      if (e.message === "shift_changed") {
-        saveStatus.textContent = "Status zmiany już się zmienił. Zamknij formularz i sprawdź pulpit.";
-      } else {
-        saveStatus.textContent = "Nie potwierdzono zapisu. Sprawdź internet i ponów próbę.";
-        save.textContent = "Ponów zapis"; save.disabled = false;
-      }
+      saveStatus.textContent = error.message === "shift_changed"
+        ? "Stan zmiany uległ zmianie. Anuluj formularz i sprawdź pulpit."
+        : "Brak miejsca na urządzeniu lub zapis jest zablokowany. Zwolnij miejsce i ponów.";
+      save.disabled = error.message === "shift_changed";
     } finally { cancel.disabled = false; signOut.disabled = false; }
   };
   return dispose;

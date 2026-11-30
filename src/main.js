@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import "./style.css";
+import { accountState } from "./outbox.js";
 import { mountShift } from "./shift.js";
 
 const app = document.querySelector("#app");
@@ -86,11 +87,18 @@ async function showAccount(session) {
     showLogin();
     return;
   }
-  const { data: profile, error } = await supabase
+  const profileQuery = supabase
     .from("profiles")
     .select("display_name, role")
     .eq("id", session.user.id)
     .maybeSingle();
+  let {data:profile,error} = navigator.onLine ? await profileQuery : {error:new Error("offline")};
+  if (error && (!navigator.onLine || !error.code || error.message?.includes("fetch"))) {
+    const previous = await accountState(session.user.id);
+    if (previous.known && session.expires_at * 1000 > Date.now()) {
+      profile = {role:"employee",display_name:"Konto pracownika"}; error = null;
+    }
+  }
   if (error) {
     showInfo("Nie udało się wczytać konta", "Sprawdź połączenie i konfigurację bazy.", boot);
     return;
@@ -132,7 +140,19 @@ async function boot() {
 try {
   const { url, key } = publicConfiguration();
   supabase = createClient(url, key);
+  supabase.auth.onAuthStateChange(event => {
+    if (event === "SIGNED_OUT") showLogin();
+  });
+  window.addEventListener("online", () => { if (app.querySelector("#profile-title") === null) boot(); });
   boot();
 } catch {
   showInfo("Skonfiguruj Supabase", "Uzupełnij plik .env.local według README i uruchom ponownie serwer deweloperski.");
+}
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    const info = document.createElement("p");
+    info.textContent = "Tryb offline jest niedostępny w tej przeglądarce.";
+    document.body.append(info);
+  });
 }

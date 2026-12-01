@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import "./style.css";
 import { accountState } from "./outbox.js";
+import { mountHistory } from "./history.js";
+import { mountAccounts } from "./accounts.js";
 import { mountShift } from "./shift.js";
 
 const app = document.querySelector("#app");
@@ -67,7 +69,7 @@ function showLogin(message = "") {
         password: String(fields.get("password")),
       });
       if (error) {
-        displayError(section, error.status === 400
+        displayError(section, error.code === "user_banned" ? "Konto jest zablokowane. Skontaktuj się z administratorem." : error.status === 400
           ? "Nie udało się zalogować. Sprawdź e-mail i hasło."
           : "Nie udało się połączyć z usługą logowania. Spróbuj ponownie.");
         return;
@@ -112,7 +114,26 @@ async function showAccount(session) {
   section.querySelector("h1").textContent = profile.display_name;
   section.querySelector("#account-role").textContent = profile.role === "admin" ? "Administrator" : "Pracownik";
   const signOut = section.querySelector("#sign-out");
-  if (profile.role === "employee") unmount = mountShift(section, supabase, session.user.id);
+  const admin = profile.role === "admin";
+  const nav = section.querySelector(".workspace-nav");
+  const host = section.querySelector(".workspace-body");
+  const views = admin ? ["Historia", "Zespół"] : ["Moja zmiana", "Historia"];
+  let leaveView = () => {};
+  function selectView(label) {
+    leaveView(); host.replaceChildren();
+    for (const button of nav.children) button.setAttribute("aria-pressed", String(button.textContent === label));
+    if (label === "Moja zmiana") leaveView = mountShift(section, supabase, session.user.id);
+    else if (label === "Historia") leaveView = mountHistory(host, supabase, admin);
+    else leaveView = mountAccounts(host, supabase);
+  }
+  for (const label of views) {
+    const button = document.createElement("button");
+    button.type = "button"; button.textContent = label;
+    button.onclick = () => { if (button.getAttribute("aria-pressed") !== "true") selectView(label); };
+    nav.append(button);
+  }
+  unmount = () => leaveView();
+  selectView(views[0]);
   signOut.onclick = async () => {
     signOut.disabled = true;
     try {

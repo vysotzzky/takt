@@ -2,8 +2,9 @@
 
 Pracownik loguje się, rozpoczyna i kończy zmianę. Przy każdej z tych czynności robi zdjęcie i pobiera lokalizację z dokładnością w metrach. Pulpit pokazuje status, licznik, godziny w strefie Europe/Warsaw i link do Google Maps. Początek i koniec zapisują się w PostgreSQL, a zdjęcia w prywatnym Supabase Storage.
 
-Wersja z końca tygodnia 2 działa jako PWA. Potwierdzenia pozostają na urządzeniu po utracie sieci i zamknięciu przeglądarki. Po powrocie połączenia aplikacja wysyła je w kolejności, także gdy pracownik rozpoczął i zakończył zmianę offline. Kolejnym etapem jest panel administratora i eksport CSV.
+Aplikacja działa jako PWA. Potwierdzenia pozostają na urządzeniu po utracie sieci i zamknięciu przeglądarki. Po powrocie połączenia aplikacja wysyła je w kolejności, także gdy pracownik rozpoczął i zakończył zmianę offline. Administrator przegląda historię zespołu, pobiera CSV i zarządza kontami. Pracownik ma dostęp do własnej historii.
 
+- [Historia, eksport CSV i konta pracowników](docs/panel-administratora.md)
 - [Demonstracja mobilna i wyniki testów tygodnia 2](docs/tydzien-2.md)
 - [Model bazy i diagram](docs/model.md)
 - [Demonstracja logowania, makiety ekranów i lista operacji](docs/widoki-i-operacje.md)
@@ -19,7 +20,7 @@ Aby korzystać z telefonu lub tabletu w tej samej sieci Wi-Fi, uruchom na komput
 
 ### Projekt Supabase
 
-1. Użyj projektu testowego `takt-dev`, w którym zastosowano trzy migracje, lub zastosuj pliki SQL z katalogu `supabase/migrations/` w swoim projekcie w kolejności nazw.
+1. Użyj projektu testowego `takt-dev`, w którym zastosowano pięć migracji i wdrożono funkcję takt-accounts, lub zastosuj pliki SQL z katalogu `supabase/migrations/` w swoim projekcie w kolejności nazw.
 2. W ustawieniach **Authentication** zostaw włączone logowanie e-mailem i hasłem oraz wyłącz otwartą rejestrację użytkowników.
 3. W **Authentication → Users** utwórz dwa konta testowe. Użyj adresów e-mail pod swoją kontrolą i ustaw hasła w panelu. Skopiuj UUID obu kont.
 4. W **SQL Editor** dodaj profile, podstawiając UUID swoich kont testowych.
@@ -31,6 +32,10 @@ insert into public.profiles (id, display_name, role) values
 ```
 
 Supabase Auth obsługuje sesje i hasła. Profilu i roli nie da się samodzielnie zapisać z poziomu przeglądarki. Migrację wykonuje się tylko raz. Przy późniejszych zmianach schematu używaj kolejnych plików migracji.
+
+### Zarządzanie kontami na własnym projekcie
+
+Po zastosowaniu migracji zaloguj się w Supabase CLI i w katalogu repozytorium wdroż funkcję przez `supabase functions deploy takt-accounts --project-ref TWOJ_IDENTYFIKATOR_PROJEKTU`. Konfiguracja wdrożenia znajduje się w `supabase/config.toml`. Funkcja sprawdza sesję za pomocą Supabase Auth oraz odczytuje aktywną rolę z profilu przy każdej operacji. Klucz administracyjny pobiera ze środowiska funkcji. W projekcie testowym `takt-dev` ten krok został już wykonany. Konta pracowników twórz na ekranie **Zespół**.
 
 ### Aplikacja webowa
 

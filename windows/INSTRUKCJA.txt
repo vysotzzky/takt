@@ -1,4 +1,4 @@
-TAKT | Rejestr czasu pracy | Tydzień 2
+TAKT | Rejestr czasu pracy | Tydzień 3, etap 1–2
 Wersja testowa dla Windows 10/11 x64, Androida i iPhone’a.
 
 KOMPUTER
@@ -69,3 +69,23 @@ o braku plików, rozpakuj ponownie cały ZIP do jednego folderu.
 Telefon: upewnij się, że działa START_TELEFON.cmd, adres zawiera https i :8443,
 oba urządzenia są w tej samej sieci i telefon ufa aktualnemu certyfikatowi.
 Sieć gościnna może ograniczać połączenia między urządzeniami.
+
+HISTORIA I EKSPORT
+Na koncie administratora otwórz Historia, wybierz miesiąc i pracownika
+lub „Wszyscy pracownicy”. Na koncie pracownika w Historii są tylko jego
+zmiany. Miesiąc zależy od godziny rozpoczęcia w strefie Europe/Warsaw.
+Aby zobaczyć przykładowe wpisy z poprzedniego etapu, wybierz listopad 2026.
+Kliknij „Zdjęcie”, aby otworzyć prywatne potwierdzenie, albo „Google Maps”,
+aby zobaczyć miejsce. „Pobierz CSV” zapisuje wszystkie zmiany zgodne
+z filtrami, także poza aktualną stroną. Zmiana w toku ma puste pola końca
+oraz czasu pracy. Plik można otworzyć w polskim Excelu.
+
+KONTA PRACOWNIKÓW
+Zaloguj się do aplikacji kontem testowym administratora. Otwórz Zespół.
+„Dodaj pracownika” tworzy konto z nazwą, adresem do logowania i hasłem.
+„Edytuj” pozwala zmienić nazwę i e-mail. „Zablokuj” wstrzymuje dostęp
+do serwera i zachowuje historię. „Przywróć” ponownie włącza konto.
+„Resetuj dostęp” ustawia nowe hasło dla wybranego pracownika. Po tej
+operacji do kolejnego logowania trzeba użyć nowego hasła. Hasła podawane
+w formularzach muszą mieć co najmniej 12 znaków i maksymalnie 72 bajty.
+Historia, pobieranie zdjęć i zarządzanie zespołem wymagają internetu.

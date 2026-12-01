@@ -44,9 +44,12 @@ Historia pozwoli wybrać miesiąc i pracownika, otworzyć szczegóły potwierdze
 
 Pierwsze logowanie i pobranie stanu wymagają internetu. Potem oba potwierdzenia można zapisać offline. Szczegóły synchronizacji i sprzątania plików opisano w [raporcie](tydzien-2.md).
 
-## Pozostałe operacje
+## Panel zespołu w tygodniu 3
 
-| Etap | Operacja | Wynik |
+| Operacja | Interfejs | Wynik |
 | --- | --- | --- |
-| 3 | Historia zespołu i eksport CSV | Administrator wybierze miesiąc i pracownika oraz pobierze raport. |
-| 3 | Zarządzanie zespołem | Administrator utworzy lub zmieni konto, zablokuje je, przywróci dostęp lub rozpocznie reset hasła. |
+| Historia i eksport | RPC shift_history | Wiersze widoczne zgodnie z RLS. Lista i CSV używają tych samych filtrów i kolejności. |
+| Zdjęcie potwierdzenia | Storage download | Zalogowana osoba pobiera prywatny plik zgodnie z zasadami odczytu zdjęć. |
+| Tworzenie i edycja pracownika | Funkcja takt-accounts | Konto logowania i profil zmieniają się w ramach transakcji Auth. |
+| Blokada i przywrócenie | Funkcja takt-accounts | Uprawnienia konta zmieniają się przy zachowaniu wpisów czasu pracy. |
+| Reset dostępu | Funkcja takt-accounts | Administrator ustawia nowe hasło pracownika. |

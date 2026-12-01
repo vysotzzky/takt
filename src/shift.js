@@ -22,7 +22,7 @@ function place(lat, lng, accuracy) {
 
 export function mountShift(section, client, user) {
   const panel = document.querySelector("#shift-panel").content.cloneNode(true);
-  section.querySelector("#sign-out").before(panel);
+  section.querySelector(".workspace-body").replaceChildren(panel);
   const find = selector => section.querySelector(selector);
   const status = find("#shift-status"), clock = find("#elapsed"), action = find("#shift-action");
   const note = find("#queue-status"), retry = find("#queue-retry"), discard = find("#queue-discard");

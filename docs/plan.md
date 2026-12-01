@@ -23,8 +23,8 @@ Postęp prac jest widoczny na [publicznej tablicy Takt](https://github.com/users
 
 ## Tydzień 3
 
-- [ ] Dodać historię, filtry i eksport CSV.
-- [ ] Dodać operacje administratora: tworzenie i edycję kont, blokadę, przywrócenie i reset dostępu.
+- [x] Dodać historię, filtry i eksport CSV.
+- [x] Dodać operacje administratora: tworzenie i edycję kont, blokadę, przywrócenie i reset dostępu.
 - [ ] Sprawdzić RLS i Storage na prawdziwym projekcie testowym oraz wykonać testy pełnego przepływu.
 - [ ] Uzupełnić instrukcję, wykonać demo i zapisać dalsze zadania.
 

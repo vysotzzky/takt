@@ -34,6 +34,8 @@
     <section class="panel" aria-labelledby="profile-title">
       <h1 id="profile-title"></h1>
       <p id="account-role"></p>
+      <nav class="workspace-nav" aria-label="Widoki konta"></nav>
+      <div class="workspace-body"></div>
       <button type="button" id="sign-out" class="secondary">Wyloguj się</button>
       <p class="message" role="alert" hidden></p>
     </section>
@@ -67,6 +69,40 @@
       </div>
       <p id="save-status" role="status"></p>
     </div>
+  </template>
+  <template id="history-view">
+    <section aria-label="Historia zmian" class="workspace">
+      <h2>Historia zmian</h2>
+      <p class="hint">Miesiąc według początku zmiany. Godziny w strefie Europe/Warsaw.</p>
+      <div class="filters">
+        <label>Miesiąc<input type="month" name="month" required></label>
+        <label>Pracownik<select name="employee"><option value="">Wszyscy pracownicy</option></select></label>
+      </div>
+      <p class="filter-error" role="status"></p>
+      <button class="export" type="button" disabled>Pobierz CSV</button>
+      <p class="view-status" role="status"></p>
+      <div class="history-results"></div>
+      <button class="more secondary" type="button" hidden>Pokaż więcej</button>
+      <dialog aria-label="Zdjęcie potwierdzenia"><h3></h3><p role="status"></p><img alt="Zdjęcie z potwierdzenia zmiany" hidden><button type="button">Zamknij</button></dialog>
+    </section>
+  </template>
+  <template id="team-view">
+    <section aria-label="Konta pracowników" class="workspace">
+      <h2>Konta pracowników</h2>
+      <button class="add-person" type="button">Dodaj pracownika</button>
+      <p class="view-status" role="status"></p><button class="reload-team secondary" type="button" hidden>Odśwież listę</button>
+      <div class="people"></div>
+      <dialog aria-label="Zarządzanie kontem">
+        <h3></h3>
+        <form><p class="context"></p>
+          <label>Nazwa pracownika<input name="name" required maxlength="80" autocomplete="off"></label>
+          <label>E-mail do logowania<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+          <label>Nowe hasło (min. 12 znaków)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+          <p class="feedback" role="status"></p>
+          <div class="actions"><button type="submit">Zapisz</button><button type="button" class="secondary cancel">Anuluj</button></div>
+        </form>
+      </dialog>
+    </section>
   </template>
 </body>
 </html>

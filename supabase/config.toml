@@ -1,0 +1,5 @@
+project_id = "takt"
+
+[functions.takt-accounts]
+# The handler verifies every bearer token via Auth /user and checks the active profile in PostgreSQL.
+verify_jwt = false

@@ -21,7 +21,7 @@ test("Migracja izoluje dane oraz zdjęcia i pilnuje podstawowych reguł zmiany",
     create role service_role bypassrls;
     create schema auth;
     create schema storage;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key, raw_app_meta_data jsonb, banned_until timestamptz);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create table storage.buckets(
@@ -152,4 +152,32 @@ test("Migracja izoluje dane oraz zdjęcia i pilnuje podstawowych reguł zmiany",
     await assert.rejects(record("start", key3), {code:"42501"});
     await assert.rejects(upload(account, key3), {code:"42501"});
   }
+  await db.exec("reset role");
+  const created = "10000000-0000-4000-8000-000000000031";
+  await db.query("insert into auth.users(id) values($1)",[created]);
+  await db.query("update auth.users set raw_app_meta_data=$2 where id=$1",[created,{takt_employee_name:"Nowe konto"}]);
+  assert.equal((await db.query("select display_name from public.profiles where id=$1",[created])).rows[0].display_name,"Nowe konto");
+  await db.query("update auth.users set raw_app_meta_data=$2,banned_until='infinity' where id=$1",[created,{takt_employee_name:"Po edycji"}]);
+  assert.deepEqual((await db.query("select role,display_name,is_active from public.profiles where id=$1",[created])).rows,
+    [{role:"employee",display_name:"Po edycji",is_active:false}]);
+  await db.query("update auth.users set banned_until=null where id=$1",[created]);
+  assert.equal((await db.query("select is_active from public.profiles where id=$1",[created])).rows[0].is_active,true);
+  await db.query(`
+    insert into public.shifts(employee_id,started_at,ended_at) values
+    ($1,'2024-09-30 21:59Z','2024-09-30 22:30Z'),
+    ($1,'2024-09-30 22:00Z','2024-10-01 01:00Z'),
+    ($2,'2024-10-31 22:59Z','2024-10-31 23:30Z'),
+    ($2,'2024-10-31 23:00Z','2024-11-01 01:00Z')`,[alice,bob]);
+  const history = (employee=null,time=null,id=null,n=50) =>
+    db.query("select * from public.shift_history('2024-10-01',$1,$2,$3,$4)",[employee,time,id,n]);
+  await asAuthenticated(alice);
+  assert.equal((await history()).rows.length,1);
+  assert.equal((await history(bob)).rows.length,0);
+  await asAuthenticated(admin);
+  const page = (await history(null,null,null,1)).rows[0];
+  assert.equal(page.employee_id,bob);
+  assert.equal((await history(null,page.started_at,page.id,1)).rows[0].employee_id,alice);
+  assert.equal((await history(bob)).rows.length,1);
+  await asAuthenticated(blocked);
+  assert.equal((await history()).rows.length,0);
 });

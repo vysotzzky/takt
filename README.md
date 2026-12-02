@@ -4,6 +4,8 @@ Pracownik loguje się, rozpoczyna i kończy zmianę. Przy każdej z tych czynno�
 
 Aplikacja działa jako PWA. Potwierdzenia pozostają na urządzeniu po utracie sieci i zamknięciu przeglądarki. Po powrocie połączenia aplikacja wysyła je w kolejności, także gdy pracownik rozpoczął i zakończył zmianę offline. Administrator przegląda historię zespołu, pobiera CSV i zarządza kontami. Pracownik ma dostęp do własnej historii.
 
+- [Odbiór końcowy, pokaz i wyniki testów](docs/odbior.md)
+- [Kopia danych i odtworzenie](docs/kopia-i-odtworzenie.md)
 - [Historia, eksport CSV i konta pracowników](docs/panel-administratora.md)
 - [Demonstracja mobilna i wyniki testów tygodnia 2](docs/tydzien-2.md)
 - [Model bazy i diagram](docs/model.md)
@@ -39,7 +41,14 @@ Po zastosowaniu migracji zaloguj się w Supabase CLI i w katalogu repozytorium w
 
 ### Aplikacja webowa
 
-Wymagany jest Node.js 22.12 lub nowszy. W katalogu projektu na Windowsie uruchom PowerShell:
+Zainstaluj Node.js 22.12 lub nowszy. Pobierz repozytorium przez **Code → Download ZIP** i rozpakuj je albo wykonaj w PowerShellu:
+
+```powershell
+git clone https://github.com/vysotzzky/takt.git
+cd takt
+```
+
+W folderze zawierającym `package.json` uruchom:
 
 ```powershell
 npm ci
@@ -64,4 +73,11 @@ npm run build
 Testy uruchamiają migrację w lokalnym PostgreSQL przez PGlite z odpowiednikami tabel Auth i Storage. Sprawdzają RLS, prywatność zdjęć, blokadę konta oraz unikatowość otwartej zmiany i powtórzonego potwierdzenia. Wynik logowania obu ról do projektu testowego i zrzuty ekranów opisano w [demonstracji](docs/widoki-i-operacje.md). W tym repozytorium używamy wyłącznie danych testowych.
 
 
-Aby uruchomić kod z GitHuba za pomocą skryptów dla Windows, po `npm run build` skopiuj zawartość `dist` do `windows/aplikacja`. Skrypt komputerowy może skorzystać z systemowego Pythona. Do wersji z telefonem zainstaluj zależność w tym samym interpreterze przez `py -3 -m pip install cryptography==50.0.0` (Python 3.13). W gotowym ZIP-ie oba składniki są dołączone.
+Aby uruchomić kod z GitHuba za pomocą skryptów dla Windows, po uzupełnieniu zmiennych i wykonaniu `npm run build` skopiuj zawartość `dist` do `windows/aplikacja`. Skrypt komputerowy może skorzystać z systemowego Pythona. Do wersji z telefonem zainstaluj zależność w tym samym interpreterze przez `py -3 -m pip install cryptography==50.0.0` (Python 3.13). W gotowym ZIP-ie oba składniki są dołączone.
+
+
+## Odbiór i ograniczenia
+
+Po zbudowaniu aplikacji możesz powtórzyć test dwóch ról poleceniem `python scripts/test_offline.py --odbior`. Potrzebne są konta testowe i zmienne środowiskowe opisane w [scenariuszu odbioru](docs/odbior.md).
+
+Pierwsze logowanie, synchronizacja, historia i eksport wymagają połączenia z Supabase. Poziom dokładności lokalizacji zależy od urządzenia i jego uprawnień. Kolejka offline jest przypisana do konta, adresu aplikacji i profilu przeglądarki. Usunięcie danych przeglądarki przed synchronizacją może usunąć zdjęcia i wpisy oczekujące na wysłanie. Instalacja PWA i zgody na sprzęcie fizycznym wymagają jeszcze potwierdzenia dla docelowych modeli. [Dalsze prace](docs/odbior.md#dalsze-prace)

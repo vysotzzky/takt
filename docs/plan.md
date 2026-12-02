@@ -25,7 +25,9 @@ Postęp prac jest widoczny na [publicznej tablicy Takt](https://github.com/users
 
 - [x] Dodać historię, filtry i eksport CSV.
 - [x] Dodać operacje administratora: tworzenie i edycję kont, blokadę, przywrócenie i reset dostępu.
-- [ ] Sprawdzić RLS i Storage na prawdziwym projekcie testowym oraz wykonać testy pełnego przepływu.
-- [ ] Uzupełnić instrukcję, wykonać demo i zapisać dalsze zadania.
+- [x] Sprawdzić RLS i Storage na prawdziwym projekcie testowym oraz wykonać testy pełnego przepływu.
+- [x] Uzupełnić instrukcję, wykonać demo i zapisać dalsze zadania.
 
 Każda większa zmiana ma własne Issue, branch i Pull Request. W opisie PR umieść wynik testu lub krótki zrzut z danymi testowymi; po połączeniu gałęzi zamknij Issue przez składnię `Closes #numer`. Podsumowanie tygodnia obejmuje gotowe funkcje, blokery i następny krok.
+
+Wynik końcowy z 2 grudnia 2026 oraz zadania eksploatacyjne są w [protokole odbioru](odbior.md).

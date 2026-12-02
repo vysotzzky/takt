@@ -1,4 +1,4 @@
-TAKT | Rejestr czasu pracy | Tydzień 3, etap 1–2
+TAKT | Rejestr czasu pracy | wersja końcowa dla praktyk
 Wersja testowa dla Windows 10/11 x64, Androida i iPhone’a.
 
 KOMPUTER
@@ -74,7 +74,7 @@ HISTORIA I EKSPORT
 Na koncie administratora otwórz Historia, wybierz miesiąc i pracownika
 lub „Wszyscy pracownicy”. Na koncie pracownika w Historii są tylko jego
 zmiany. Miesiąc zależy od godziny rozpoczęcia w strefie Europe/Warsaw.
-Aby zobaczyć przykładowe wpisy z poprzedniego etapu, wybierz listopad 2026.
+Pokaz końcowy znajdziesz w grudniu 2026. Wpisy z tygodnia 2 są w listopadzie.
 Kliknij „Zdjęcie”, aby otworzyć prywatne potwierdzenie, albo „Google Maps”,
 aby zobaczyć miejsce. „Pobierz CSV” zapisuje wszystkie zmiany zgodne
 z filtrami, także poza aktualną stroną. Zmiana w toku ma puste pola końca

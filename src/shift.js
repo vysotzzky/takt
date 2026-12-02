@@ -53,9 +53,12 @@ export function mountShift(section, client, user) {
     tick();
     const log = find("#recent-proof");
     log.replaceChildren();
+    if (!last?.evidence?.length) log.textContent = current.known ? "Tu pojawią się potwierdzenia rozpoczęcia i zakończenia zmiany." : "Pobieranie potwierdzeń…";
     for (const item of (last?.evidence ?? []).slice().sort((a,b) => a.kind.localeCompare(b.kind))) {
       const line = document.createElement("p");
-      line.append(item.kind === "start" ? "Początek · " : "Koniec · ", ...place(item.latitude, item.longitude, item.accuracy_m));
+      const tag = document.createElement("b");
+      tag.textContent = item.kind === "start" ? "Początek" : "Koniec";
+      line.append(tag, ...place(item.latitude, item.longitude, item.accuracy_m));
       log.append(line);
     }
   }
@@ -145,7 +148,7 @@ export function mountShift(section, client, user) {
 
 function openProof(section, user, shiftId, onClose, onStored) {
   const editor = document.querySelector("#proof-editor").content.firstElementChild.cloneNode(true);
-  section.querySelector("#shift-action").after(editor);
+  section.querySelector(".shift-hero").after(editor);
   const get = selector => editor.querySelector(selector);
   const title = get("h3"), video = get("video"), preview = get(".preview");
   const photoButton = get("#photo"), geoButton = get("#geo"), save = get("#save-proof"), cancel = get("#cancel");

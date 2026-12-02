@@ -1,3 +1,4 @@
+import { icon } from "./visual.js";
 import { fetchEmployees, mapLink, shiftLength, toCsv, warsawMonth, warsawTime } from "./report.js";
 
 const pageSize = 30;
@@ -9,6 +10,7 @@ export function mountHistory(host, client, admin) {
   const results = get(".history-results"), status = get(".view-status"), more = get(".more"), csv = get(".export");
   const dialog = get("dialog"), image = dialog.querySelector("img"), photoStatus = dialog.querySelector("p");
   let generation = 0, alive = true, cursor = null, shown = 0, photoVersion = 0, photoUrl;
+  csv.insertAdjacentHTML("afterbegin", icon("download",18));
   month.value = warsawMonth();
   person.closest("label").hidden = !admin;
 
@@ -32,13 +34,20 @@ export function mountHistory(host, client, admin) {
       photoUrl = URL.createObjectURL(data); image.src = photoUrl; image.hidden = false; photoStatus.textContent = "";
     } catch { if (alive && version === photoVersion) photoStatus.textContent = "Nie udało się pobrać zdjęcia. Sprawdź połączenie."; }
   }
+  const tileDay = new Intl.DateTimeFormat("pl-PL", {timeZone:"Europe/Warsaw",day:"2-digit"});
+  const tileMonth = new Intl.DateTimeFormat("pl-PL", {timeZone:"Europe/Warsaw",month:"short"});
   function card(row) {
     const el = document.createElement("article");
     el.className = "shift-card";
     const title = document.createElement("h3"); title.textContent = row.employee_name;
     const time = document.createElement("p"); time.textContent = warsawTime(row.started_at) + " – " + (warsawTime(row.ended_at) || "W pracy");
     const duration = document.createElement("strong"); duration.textContent = row.ended_at ? "Czas pracy · " + shiftLength(row) : "Zmiana w toku";
-    el.append(title,time,duration);
+    const tile = document.createElement("span");
+    tile.className = "date-tile"; tile.setAttribute("aria-hidden","true");
+    const day = document.createElement("b"), started = new Date(row.started_at);
+    day.textContent = tileDay.format(started);
+    tile.append(day,tileMonth.format(started));
+    el.append(tile,title,time,duration);
     for (const proof of row.proofs) {
       const line = document.createElement("div"); line.className = "proof-links";
       const label = document.createElement("span"); label.textContent = proof.kind === "start" ? "Początek" : "Koniec";

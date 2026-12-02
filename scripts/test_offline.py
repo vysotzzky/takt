@@ -141,6 +141,7 @@ def go(admin_credentials=None):
         ctx.route(host + "/**", forward)
         p = ctx.new_page()
         p.goto(origin)
+        expect(p.locator("#email")).to_be_visible()
         shot(p, "00-login")
         p.locator("#email").fill(login)
         if admin_credentials:
@@ -159,6 +160,7 @@ def go(admin_credentials=None):
         for width in [360, 390, 768, 1366]:
             p.set_viewport_size({"width": width, "height": 844})
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        shot(p, "01-desktop-shift")
         p.set_viewport_size({"width": 390, "height": 844})
         shot(p, "01-ready")
         ctx.set_offline(True)

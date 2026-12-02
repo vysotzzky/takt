@@ -1,6 +1,7 @@
 """Administrative half of the two-role acceptance test. Run test_offline.py --odbior."""
 
 import csv
+import re
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -16,6 +17,8 @@ def verify_admin(context, origin, credentials, employee_name, run, output):
     month = datetime.fromisoformat(run["start_time"].replace("Z", "+00:00")).astimezone(warsaw).strftime("%Y-%m")
     page = context.new_page()
     page.goto(origin)
+    expect(page.locator("#wall-time")).to_have_text(re.compile(r"\d{2}:\d{2}:\d{2}"))
+    page.screenshot(path=output / "shots/00-desktop-login.png")
     page.locator("#email").fill(credentials[0])
     page.locator("#password").fill(credentials[1])
     page.get_by_role("button", name="Zaloguj się").click()
@@ -67,6 +70,17 @@ def verify_admin(context, origin, credentials, employee_name, run, output):
         assert parse_qs(urlparse(matches[0][field]).query)["query"] == ["52.01234,19.01234"]
     expect(page.locator(".view-status")).to_contain_text(f"Liczba zmian: {len(records)}.")
     page.screenshot(path=output / "shots/10-csv.png")
+    for width in (360, 768, 1366):
+        page.set_viewport_size({"width":width, "height":880})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.get_by_role("button", name="Zespół").click()
+    expect(page.locator(".people article").first).to_be_visible()
+    page.screenshot(path=output / "shots/11-team.png")
+    page.set_viewport_size({"width":390, "height":844})
+    page.get_by_role("button", name="Dodaj pracownika").click()
+    expect(page.get_by_role("dialog")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.get_by_role("button", name="Anuluj").click()
     page.locator("#sign-out").click()
     expect(page.locator("#email")).to_be_visible()
     print("PASS admin login, employee/month filter, both private JPEGs, GPS, matching completed CSV row, logout", flush=True)

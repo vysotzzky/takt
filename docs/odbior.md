@@ -7,8 +7,8 @@
 ## Co pokazać opiekunowi
 
 1. Na koncie **Pracownik testowy** otwórz **Moja zmiana**. Wybierz **Rozpocznij zmianę**, zrób zdjęcie obiektu testowego, pobierz lokalizację i zapisz. Sprawdź status **W pracy**. Zakończ zmianę z drugim zdjęciem i lokalizacją.
-2. Na koncie **Administrator testowy** otwórz **Historia**, wybierz **grudzień 2026** i **Pracownik testowy**. Wpis z 2 grudnia o 09:01:40 ma dwa potwierdzenia. Otwórz zdjęcie przy początku lub końcu i sprawdź link do Google Maps.
-3. Kliknij **Pobierz CSV**. W przykładzie początek to 09:01:40, koniec 09:01:41 (Europe/Warsaw), a czas to jedna sekunda. Tyle trwała automatyczna próba. Zakładka **Zespół** służy do zakładania kont, edycji, blokady, przywrócenia oraz ustawienia nowego hasła.
+2. Na koncie **Administrator testowy** otwórz **Historia**, wybierz **grudzień 2026** i **Pracownik testowy**. Wpis z 2 grudnia o 22:11:55 ma dwa potwierdzenia. Otwórz zdjęcie przy początku lub końcu i sprawdź link do Google Maps.
+3. Kliknij **Pobierz CSV**. W przykładzie początek to 22:11:55, koniec 22:11:57 (Europe/Warsaw), a wykazany czas pracy wynosi 00:00:01. Licznik podaje pełne sekundy obliczone przed sformatowaniem obu godzin. W pliku są też wcześniejsze próby testowe, w tym zmiana zamknięta po przerwaniu poprzedniego testu. Zakładka **Zespół** służy do zakładania kont, edycji, blokady, przywrócenia oraz ustawienia nowego hasła.
 
 ## Wyniki sprawdzenia
 

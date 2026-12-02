@@ -1,6 +1,8 @@
 """End-to-end test on a dedicated synthetic employee account. See docs/tydzien-2.md."""
 
+import argparse
 import json, threading, os, tempfile
+from uuid import uuid4
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
 from pathlib import Path
@@ -62,6 +64,9 @@ def forward(route):
             print("RPC", event["event_kind"], code, flush=True)
             if code == 200:
                 fault["ids"].append(event["event_id"])
+                fault.setdefault("shifts", {})[event["event_kind"]] = json.loads(body)
+                if event["event_kind"] == "start":
+                    fault["start_time"] = event["captured"]
                 (base / "ids.json").write_text(json.dumps(fault["ids"]))
             elif code != 200:
                 print("RPC error", body[:240], flush=True)
@@ -112,7 +117,7 @@ def proof(p, label):
     expect(p.locator(".proof")).to_have_count(0)
 
 
-def go():
+def go(admin_credentials=None):
     with sync_playwright() as play:
         opts = dict(
             executable_path=os.environ.get("TAKT_TEST_CHROMIUM") or None,
@@ -138,6 +143,10 @@ def go():
         p.goto(origin)
         shot(p, "00-login")
         p.locator("#email").fill(login)
+        if admin_credentials:
+            p.locator("#password").fill(str(uuid4()))
+            p.get_by_role("button", name="Zaloguj się").click()
+            expect(p.locator(".message")).to_contain_text("Sprawdź e-mail i hasło")
         p.locator("#password").fill(pw)
         p.get_by_role("button", name="Zaloguj się").click()
         expect(p.locator("#shift-action")).to_be_enabled()
@@ -185,18 +194,34 @@ def go():
         shot(p, "07-synced")
         p.reload()
         expect(p.locator("#recent-proof a")).to_have_count(2)
+        employee_name = p.locator("#profile-title").inner_text()
+        if admin_credentials:
+            p.get_by_role("button", name="Historia", exact=True).click()
+            expect(p.locator(".history-results article").first).to_be_visible()
+            expect(p.get_by_role("button", name="Zespół")).to_have_count(0)
+            expect(p.locator("[name=employee]")).to_be_hidden()
         p.locator("#sign-out").click()
         expect(p.locator("#email")).to_be_visible()
         print(
             "PASS offline cold open, queued start/stop, lost RPC response, successful replay, viewport, logout",
             flush=True,
         )
+        if admin_credentials:
+            from acceptance import verify_admin
+            admin_ctx = b.new_context(viewport={"width": 1000, "height": 900})
+            admin_ctx.route(host + "/**", forward)
+            verify_admin(admin_ctx, origin, admin_credentials, employee_name, fault, base)
+            admin_ctx.close()
         b.close()
         print("Zrzuty i identyfikatory kontrolne:", base)
 
 
 try:
-    go()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--odbior", action="store_true", help="Sprawdź również historię i CSV na koncie testowego administratora.")
+    final = parser.parse_args().odbior
+    credentials = (os.environ["TAKT_ADMIN_EMAIL"], os.environ["TAKT_ADMIN_PASSWORD"]) if final else None
+    go(credentials)
 except Exception as e:
     print("TEST FAILED", type(e).__name__, flush=True)
     # Do not dump credentials from browser snapshots.

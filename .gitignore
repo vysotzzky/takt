@@ -17,3 +17,9 @@ dane/
 *.pfx
 *.log
 .DS_Store
+
+# Lokalne kopie, dane demonstracyjne i wyniki prób
+__pycache__/
+*.pyc
+backups/
+KONTA_TESTOWE.txt

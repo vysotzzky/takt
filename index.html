@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#192737">
   <meta name="description" content="Takt – rejestr czasu pracy">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -11,58 +11,77 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <header class="brand"><span class="wordmark">Takt</span><span>Rejestr czasu pracy</span></header>
+  <header class="topbar"><div class="topbar-inner">
+    <div class="brand"><span class="brandmark" aria-hidden="true"></span><span class="wordmark">Takt</span><span class="brand-desc">Rejestr czasu pracy</span></div>
+    <span id="network" role="status"></span>
+  </div></header>
   <main id="app" aria-busy="true">
     <p role="status">Sprawdzanie sesji…</p>
   </main>
 
   <template id="login">
-    <section class="panel" aria-labelledby="login-title">
+    <section class="login-layout" aria-labelledby="login-title">
+      <div class="time-board">
+        <p class="zone">Czas w Warszawie</p><div class="instrument" data-clock-face></div>
+        <div class="readout"><time id="wall-time"></time><span class="warsaw-date"></span></div>
+      </div>
+      <div class="login-content">
       <h1 id="login-title">Zaloguj się</h1>
+      <p class="intro">Wpisz dane swojego konta Takt.</p>
       <form>
         <label for="email">Adres e-mail</label>
-        <input id="email" name="email" type="email" autocomplete="username" required>
+        <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         <label for="password">Hasło</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button type="submit">Zaloguj się</button>
       </form>
       <p class="message" role="alert" hidden></p>
+      </div>
     </section>
   </template>
 
   <template id="profile">
-    <section class="panel" aria-labelledby="profile-title">
-      <h1 id="profile-title"></h1>
-      <p id="account-role"></p>
-      <nav class="workspace-nav" aria-label="Widoki konta"></nav>
-      <div class="workspace-body"></div>
-      <button type="button" id="sign-out" class="secondary">Wyloguj się</button>
-      <p class="message" role="alert" hidden></p>
+    <section class="shell" aria-labelledby="view-title">
+      <aside class="sidebar">
+        <div class="identity"><span class="avatar" aria-hidden="true"></span><div><strong id="profile-title"></strong><p id="account-role"></p></div></div>
+        <nav class="workspace-nav" aria-label="Widoki konta"></nav>
+        <button type="button" id="sign-out" class="secondary">Wyloguj się</button>
+      </aside>
+      <div class="desk">
+        <header class="page-head"><h1 id="view-title"></h1><span class="warsaw-date"></span></header>
+        <div class="workspace-body"></div>
+        <p class="message" role="alert" hidden></p>
+      </div>
     </section>
   </template>
   <template id="shift-panel">
     <div class="shift">
-      <h2>Moja zmiana</h2>
-      <p id="shift-status" role="status">Pobieranie zmiany…</p>
-      <div id="elapsed" class="elapsed" aria-label="Czas zmiany">00:00:00</div>
-      <p id="shift-time"></p>
-      <button type="button" id="shift-action" disabled>Rozpocznij zmianę</button>
+      <section class="shift-hero">
+        <div><div class="hero-head"><h2>Czas zmiany</h2><p id="shift-status" role="status">Pobieranie zmiany…</p></div>
+          <div id="elapsed" class="elapsed" aria-label="Czas zmiany">00:00:00</div>
+          <p id="shift-time"></p>
+          <button type="button" id="shift-action" disabled>Rozpocznij zmianę</button>
+        </div>
+        <div class="instrument" data-clock-face aria-hidden="true"></div>
+      </section>
       <p id="queue-status" role="status"></p>
       <button id="queue-retry" class="secondary" type="button" hidden>Ponów synchronizację</button>
       <button id="queue-discard" class="secondary" type="button" hidden>Odrzuć konfliktowy wpis</button>
-      <div id="recent-proof"></div>
+      <section class="last-evidence"><h2>Potwierdzenia zmiany</h2><div id="recent-proof"></div></section>
     </div>
   </template>
   <template id="proof-editor">
     <div class="proof">
       <h3 tabindex="-1"></h3>
       <p>Zrób zdjęcie obiektu testowego i pobierz lokalizację urządzenia.</p>
+      <div class="step"><h4>Zdjęcie</h4>
       <video autoplay muted playsinline hidden aria-label="Podgląd kamery"></video>
       <img class="preview" hidden alt="Zdjęcie do potwierdzenia zmiany">
       <button type="button" id="photo">Włącz kamerę</button>
       <p class="hint" id="camera-status" role="status"></p>
+      </div><div class="step"><h4>Lokalizacja</h4>
       <button type="button" id="geo">Pobierz lokalizację</button>
-      <p class="hint" id="geo-status" role="status"></p>
+      <p class="hint" id="geo-status" role="status"></p></div>
       <div class="actions">
         <button type="button" id="save-proof" disabled>Zapisz potwierdzenie</button>
         <button type="button" id="cancel" class="secondary">Anuluj</button>
@@ -72,14 +91,14 @@
   </template>
   <template id="history-view">
     <section aria-label="Historia zmian" class="workspace">
-      <h2>Historia zmian</h2>
+
       <p class="hint">Miesiąc według początku zmiany. Godziny w strefie Europe/Warsaw.</p>
-      <div class="filters">
+      <div class="filters-card"><div class="filters">
         <label>Miesiąc<input type="month" name="month" required></label>
         <label>Pracownik<select name="employee"><option value="">Wszyscy pracownicy</option></select></label>
       </div>
       <p class="filter-error" role="status"></p>
-      <button class="export" type="button" disabled>Pobierz CSV</button>
+      <button class="export" type="button" disabled>Pobierz CSV</button></div>
       <p class="view-status" role="status"></p>
       <div class="history-results"></div>
       <button class="more secondary" type="button" hidden>Pokaż więcej</button>
@@ -88,7 +107,7 @@
   </template>
   <template id="team-view">
     <section aria-label="Konta pracowników" class="workspace">
-      <h2>Konta pracowników</h2>
+
       <button class="add-person" type="button">Dodaj pracownika</button>
       <p class="view-status" role="status"></p><button class="reload-team secondary" type="button" hidden>Odśwież listę</button>
       <div class="people"></div>

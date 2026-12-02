@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import "./style.css";
+import {icon, updateClocks, showConnection} from "./visual.js";
 import { accountState } from "./outbox.js";
 import { mountHistory } from "./history.js";
 import { mountAccounts } from "./accounts.js";
@@ -24,6 +25,7 @@ function showTemplate(id) {
   unmount = () => {};
   app.replaceChildren(document.querySelector("#" + id).content.cloneNode(true));
   app.setAttribute("aria-busy", "false");
+  updateClocks();
   return app.querySelector("section");
 }
 
@@ -111,7 +113,8 @@ async function showAccount(session) {
     return;
   }
   const section = showTemplate("profile");
-  section.querySelector("h1").textContent = profile.display_name;
+  section.querySelector("#profile-title").textContent = profile.display_name;
+  section.querySelector(".avatar").textContent = profile.display_name.trim().split(/\s+/).slice(0,2).map(part => [...part][0]).join("").toLocaleUpperCase("pl");
   section.querySelector("#account-role").textContent = profile.role === "admin" ? "Administrator" : "Pracownik";
   const signOut = section.querySelector("#sign-out");
   const admin = profile.role === "admin";
@@ -121,14 +124,18 @@ async function showAccount(session) {
   let leaveView = () => {};
   function selectView(label) {
     leaveView(); host.replaceChildren();
+    section.querySelector("#view-title").textContent = ({"Historia":"Historia zmian","Zespół":"Konta pracowników"})[label] || label;
     for (const button of nav.children) button.setAttribute("aria-pressed", String(button.textContent === label));
     if (label === "Moja zmiana") leaveView = mountShift(section, supabase, session.user.id);
     else if (label === "Historia") leaveView = mountHistory(host, supabase, admin);
     else leaveView = mountAccounts(host, supabase);
+    updateClocks();
   }
   for (const label of views) {
     const button = document.createElement("button");
-    button.type = "button"; button.textContent = label;
+    button.type = "button";
+    button.innerHTML = icon(({"Moja zmiana":"grid","Historia":"history","Zespół":"team"})[label]);
+    button.append(label);
     button.onclick = () => { if (button.getAttribute("aria-pressed") !== "true") selectView(label); };
     nav.append(button);
   }
@@ -157,6 +164,11 @@ async function boot() {
     showInfo("Nie udało się wczytać Takt", "Sprawdź połączenie z Supabase.", boot);
   }
 }
+
+showConnection();
+window.addEventListener("online", showConnection);
+window.addEventListener("offline", showConnection);
+setInterval(() => { if (!document.hidden) updateClocks(); }, 1000);
 
 try {
   const { url, key } = publicConfiguration();

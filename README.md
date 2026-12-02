@@ -12,6 +12,8 @@ Aplikacja działa jako PWA. Potwierdzenia pozostają na urządzeniu po utracie s
 - [Demonstracja logowania, makiety ekranów i lista operacji](docs/widoki-i-operacje.md)
 - [Plan prac i backlog](docs/plan.md)
 
+![Aktualny widok logowania Takt z zegarem czasu warszawskiego](docs/materialy/logowanie-takt.webp)
+
 ## Uruchomienie
 
 ### Gotowa paczka na Windows

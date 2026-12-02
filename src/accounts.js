@@ -56,7 +56,13 @@ export function mountAccounts(host,client) {
       const button = document.createElement("button"); button.type = "button"; button.className = "secondary"; button.textContent = label;
       button.onclick = () => open(action,person); actions.append(button);
     }
-    card.append(title,state,actions); return card;
+    const heading = document.createElement("div"), details = document.createElement("div");
+    heading.className = "person-head";
+    const mark = document.createElement("span");
+    mark.className = "person-mark"; mark.setAttribute("aria-hidden","true");
+    mark.textContent = person.display_name.trim().slice(0,1).toLocaleUpperCase("pl");
+    details.append(title,state); heading.append(mark,details);
+    card.append(heading,actions); return card;
   }
   async function reload(message = "") {
     const ticket = ++version; refresh.hidden = true; info.textContent = message || "Pobieranie zespołu…";

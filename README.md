@@ -4,7 +4,6 @@ Pracownik loguje się, rozpoczyna i kończy zmianę. Przy każdej z tych czynno�
 
 Aplikacja działa jako PWA. Potwierdzenia pozostają na urządzeniu po utracie sieci i zamknięciu przeglądarki. Po powrocie połączenia aplikacja wysyła je w kolejności, także gdy pracownik rozpoczął i zakończył zmianę offline. Administrator przegląda historię zespołu, pobiera CSV i zarządza kontami. Pracownik ma dostęp do własnej historii.
 
-- [Odbiór końcowy, pokaz i wyniki testów](docs/odbior.md)
 - [Kopia danych i odtworzenie](docs/kopia-i-odtworzenie.md)
 - [Historia, eksport CSV i konta pracowników](docs/panel-administratora.md)
 - [Demonstracja mobilna i wyniki testów tygodnia 2](docs/tydzien-2.md)
@@ -78,6 +77,6 @@ Aby uruchomić kod z GitHuba za pomocą skryptów dla Windows, po uzupełnieniu 
 
 ## Odbiór i ograniczenia
 
-Po zbudowaniu aplikacji możesz powtórzyć test dwóch ról poleceniem `python scripts/test_offline.py --odbior`. Potrzebne są konta testowe i zmienne środowiskowe opisane w [scenariuszu odbioru](docs/odbior.md).
+Po zbudowaniu aplikacji możesz powtórzyć test dwóch ról poleceniem `python scripts/test_offline.py --odbior`. Potrzebne są konta testowe i zmienne środowiskowe odczytywane przez [skrypt testowy](scripts/test_offline.py).
 
-Pierwsze logowanie, synchronizacja, historia i eksport wymagają połączenia z Supabase. Poziom dokładności lokalizacji zależy od urządzenia i jego uprawnień. Kolejka offline jest przypisana do konta, adresu aplikacji i profilu przeglądarki. Usunięcie danych przeglądarki przed synchronizacją może usunąć zdjęcia i wpisy oczekujące na wysłanie. Instalacja PWA i zgody na sprzęcie fizycznym wymagają jeszcze potwierdzenia dla docelowych modeli. [Dalsze prace](docs/odbior.md#dalsze-prace)
+Pierwsze logowanie, synchronizacja, historia i eksport wymagają połączenia z Supabase. Poziom dokładności lokalizacji zależy od urządzenia i jego uprawnień. Kolejka offline jest przypisana do konta, adresu aplikacji i profilu przeglądarki. Usunięcie danych przeglądarki przed synchronizacją może usunąć zdjęcia i wpisy oczekujące na wysłanie. Instalacja PWA i zgody na sprzęcie fizycznym wymagają jeszcze potwierdzenia dla docelowych modeli.

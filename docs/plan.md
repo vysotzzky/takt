@@ -30,4 +30,3 @@ Postęp prac jest widoczny na [publicznej tablicy Takt](https://github.com/users
 
 Każda większa zmiana ma własne Issue, branch i Pull Request. W opisie PR umieść wynik testu lub krótki zrzut z danymi testowymi; po połączeniu gałęzi zamknij Issue przez składnię `Closes #numer`. Podsumowanie tygodnia obejmuje gotowe funkcje, blokery i następny krok.
 
-Wynik końcowy z 2 grudnia 2026 oraz zadania eksploatacyjne są w [protokole odbioru](odbior.md).

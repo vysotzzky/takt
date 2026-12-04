@@ -30,14 +30,12 @@ Postęp prac jest widoczny na [publicznej tablicy Takt](https://github.com/users
 
 Każda większa zmiana ma własne Issue, branch i Pull Request. W opisie PR umieść wynik testu lub krótki zrzut z danymi testowymi; po połączeniu gałęzi zamknij Issue przez składnię `Closes #numer`. Podsumowanie tygodnia obejmuje gotowe funkcje, blokery i następny krok.
 
-Wynik końcowy z 2 grudnia 2026 oraz zadania eksploatacyjne są w [protokole odbioru](odbior.md).
-
 ## Podsumowania do kontroli postępów
 
 | Etap | Co działa i gdzie to sprawdzić | Co pozostało po pokazie |
 | --- | --- | --- |
 | Tydzień 1 | [Logowanie obu ról, RLS i makiety](widoki-i-operacje.md), [diagram tabel z sesjami Auth](model.md). | Po uruchomieniu bazy następnym etapem była pełna rejestracja zmiany. |
 | Tydzień 2 | [Zdjęcia, lokalizacja, czas i ponowienie zapisu po utracie sieci](tydzien-2.md). | Następny etap obejmował panel administratora. Instalacja na fizycznych telefonach pozostaje do sprawdzenia. |
-| Tydzień 3 | [Aktualny pokaz od potwierdzenia do CSV i wynik odbioru](odbior.md), [zarządzanie kontami](panel-administratora.md), [procedura kopii i odtworzenia](kopia-i-odtworzenie.md). | Do odbioru na urządzeniach i przed wdrożeniem produkcyjnym pozostają czynności z listy dalszych prac w protokole odbioru. |
+| Tydzień 3 | [zarządzanie kontami](panel-administratora.md), [procedura kopii i odtworzenia](kopia-i-odtworzenie.md). | Pozostaje [próba na fizycznych telefonach](https://github.com/vysotzzky/takt/issues/2). |
 
 Logowanie, zapis oraz eksport sprawdzono ponownie po przebudowie interfejsu. Na telefonie nawigacja znajduje się nad treścią, a na komputerze w panelu bocznym. Materiały demonstracyjne zawierają wyłącznie dane testowe.

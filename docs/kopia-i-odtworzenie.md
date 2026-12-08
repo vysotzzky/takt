@@ -30,6 +30,6 @@ Oczekiwana wartość `brakujace_obiekty` wynosi zero. Sprawdź również, czy lo
 
 ## Próba odtworzenia
 
-1. Przygotuj osobny, pusty projekt testowy. Zawsze sprawdź jego identyfikator przed odtworzeniem. Według instrukcji Supabase wczytaj role, schemat i dane przy użyciu `psql` z zatrzymaniem po błędzie. Odtwórz własne polityki Storage i wyzwalacz Auth z wersji odpowiadającej kopii, jeśli zrzut ich nie zawiera. Porównaj stan z pięcioma migracjami repozytorium.
+1. Przygotuj osobny, pusty projekt testowy. Zawsze sprawdź jego identyfikator przed odtworzeniem. Według instrukcji Supabase wczytaj role, schemat i dane przy użyciu `psql` z zatrzymaniem po błędzie. Odtwórz własne polityki Storage i wyzwalacz Auth z wersji odpowiadającej kopii, jeśli zrzut ich nie zawiera. Porównaj stan z migracjami repozytorium.
 2. Wgraj JPEG-i do prywatnego `takt-evidence` pod tymi samymi ścieżkami. Przy przenoszeniu między projektami użyj procedury transferu obiektów Storage z instrukcji Supabase. Przywróć ustawienia i wdróż `takt-accounts` na nowym projekcie.
 3. Zbuduj lokalną aplikację z adresem i kluczem publicznym projektu odtworzeniowego. Uruchom powyższe zapytanie, porównaj liczby, zaloguj oba konta testowe, otwórz oba zdjęcia wybranej zmiany i pobierz CSV. Zapisz datę oraz wynik próby. Próbne odtworzenie całego projektu pozostaje zadaniem eksploatacyjnym.

@@ -95,3 +95,10 @@ Zakończ zmianę i zsynchronizuj wpisy pracownika. Na koncie administratora
 otwórz Zespół, wybierz „Usuń pracownika”, sprawdź nazwę oraz e-mail i potwierdź.
 Pracownik traci dostęp, a historia i zdjęcia pozostają w systemie.
 Aby włączyć konto ponownie, wybierz Zespół → Usunięci → Przywróć do zespołu.
+
+AKTUALIZACJA I ZAPIS NA TELEFONIE
+Jeśli widać starą wersję po aktualizacji, dopisz /telefon.html do adresu
+HTTPS z okna serwera. Nie czyść danych witryny.
+Jeśli po 8 sekundach pojawi się „Ponów zapis”, użyj tego przycisku w tym
+samym formularzu. Godzina, zdjęcie i lokalizacja pozostaną bez zmian.
+Przy oczekujących potwierdzeniach wybierz „Ponów synchronizację”.

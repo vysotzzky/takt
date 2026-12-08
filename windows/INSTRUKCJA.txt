@@ -89,3 +89,9 @@ do serwera i zachowuje historię. „Przywróć” ponownie włącza konto.
 operacji do kolejnego logowania trzeba użyć nowego hasła. Hasła podawane
 w formularzach muszą mieć co najmniej 12 znaków i maksymalnie 72 bajty.
 Historia, pobieranie zdjęć i zarządzanie zespołem wymagają internetu.
+
+USUWANIE I PRZYWRACANIE
+Zakończ zmianę i zsynchronizuj wpisy pracownika. Na koncie administratora
+otwórz Zespół, wybierz „Usuń pracownika”, sprawdź nazwę oraz e-mail i potwierdź.
+Pracownik traci dostęp, a historia i zdjęcia pozostają w systemie.
+Aby włączyć konto ponownie, wybierz Zespół → Usunięci → Przywróć do zespołu.

@@ -23,7 +23,7 @@ Aby korzystać z telefonu lub tabletu w tej samej sieci Wi-Fi, uruchom na komput
 
 ### Projekt Supabase
 
-1. Użyj projektu testowego `takt-dev`, w którym zastosowano pięć migracji i wdrożono funkcję takt-accounts, lub zastosuj pliki SQL z katalogu `supabase/migrations/` w swoim projekcie w kolejności nazw.
+1. Użyj projektu testowego `takt-dev`, w którym zastosowano sześć migracji i wdrożono funkcję takt-accounts, lub zastosuj pliki SQL z katalogu `supabase/migrations/` w swoim projekcie w kolejności nazw.
 2. W ustawieniach **Authentication** zostaw włączone logowanie e-mailem i hasłem oraz wyłącz otwartą rejestrację użytkowników.
 3. W **Authentication → Users** utwórz dwa konta testowe. Użyj adresów e-mail pod swoją kontrolą i ustaw hasła w panelu. Skopiuj UUID obu kont.
 4. W **SQL Editor** dodaj profile, podstawiając UUID swoich kont testowych.
@@ -38,7 +38,7 @@ Supabase Auth obsługuje sesje i hasła. Profilu i roli nie da się samodzielnie
 
 ### Zarządzanie kontami na własnym projekcie
 
-Po zastosowaniu migracji zaloguj się w Supabase CLI i w katalogu repozytorium wdroż funkcję przez `supabase functions deploy takt-accounts --project-ref TWOJ_IDENTYFIKATOR_PROJEKTU`. Konfiguracja wdrożenia znajduje się w `supabase/config.toml`. Funkcja sprawdza sesję za pomocą Supabase Auth oraz odczytuje aktywną rolę z profilu przy każdej operacji. Klucz administracyjny pobiera ze środowiska funkcji. W projekcie testowym `takt-dev` ten krok został już wykonany. Konta pracowników twórz na ekranie **Zespół**.
+Po zastosowaniu migracji zaloguj się w Supabase CLI i w katalogu repozytorium wdroż funkcję przez `supabase functions deploy takt-accounts --project-ref TWOJ_IDENTYFIKATOR_PROJEKTU`. Konfiguracja wdrożenia znajduje się w `supabase/config.toml`. Funkcja sprawdza sesję za pomocą Supabase Auth oraz odczytuje aktywną rolę z profilu przy każdej operacji. Klucz administracyjny pobiera ze środowiska funkcji. W projekcie testowym `takt-dev` ten krok został już wykonany. Konta pracowników twórz na ekranie **Zespół**. Opcja **Usuń pracownika** wyłącza konto i przenosi je do **Usuniętych**. Historia i CSV zachowują wcześniejsze wpisy.
 
 ### Aplikacja webowa
 

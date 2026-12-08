@@ -49,7 +49,7 @@ export async function fetchEmployees(client) {
   const people = [];
   let cursor;
   do {
-    let query = client.from("profiles").select("id,display_name,is_active").eq("role","employee").order("id").limit(200);
+    let query = client.from("profiles").select("id,display_name,is_active,archived_at").eq("role","employee").order("id").limit(200);
     if (cursor) query = query.gt("id",cursor);
     const {data,error} = await query;
     if (error) throw error;

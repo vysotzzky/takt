@@ -111,7 +111,7 @@ export function mountHistory(host, client, admin) {
     person.disabled = true;
     try {
       const people = await fetchEmployees(client);
-      if (alive) person.append(...people.map(p => new Option(p.display_name + (p.is_active ? "" : " (konto zablokowane)"),p.id)));
+      if (alive) person.append(...people.map(p => new Option(p.display_name + (p.archived_at ? " (usunięty z zespołu)" : p.is_active ? "" : " (konto zablokowane)"),p.id)));
     } catch { if (alive) get(".filter-error").textContent = "Lista pracowników jest niedostępna. Otwórz ponownie historię."; }
     finally { if (alive) person.disabled = false; }
   }

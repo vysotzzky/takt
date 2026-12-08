@@ -108,7 +108,10 @@
   <template id="team-view">
     <section aria-label="Konta pracowników" class="workspace">
 
-      <button class="add-person" type="button">Dodaj pracownika</button>
+      <div class="team-tools">
+        <button class="add-person" type="button">Dodaj pracownika</button>
+        <button class="secondary archived-toggle" type="button">Usunięci</button>
+      </div>
       <p class="view-status" role="status"></p><button class="reload-team secondary" type="button" hidden>Odśwież listę</button>
       <div class="people"></div>
       <dialog aria-label="Zarządzanie kontem">

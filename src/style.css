@@ -148,3 +148,14 @@ dialog form {gap:12px}
   .history-results .shift-card {grid-template-columns:auto minmax(0,1fr)}
   .history-results strong {grid-column:2;grid-row:3;justify-self:start}
 }
+
+.team-tools {display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:12px}
+.remove-person {color:#963724;border-color:#e2c6c0;margin-inline-start:auto}
+.remove-person:hover:not(:disabled) {background:#fff1ed}
+button.danger {background:#992e20;color:white}
+button.danger:hover:not(:disabled) {background:#79271c}
+.context {overflow-wrap:anywhere}
+@media(max-width:600px) {
+  .people .actions button {flex:1 1 136px}
+  .team-tools button {flex:auto}
+}

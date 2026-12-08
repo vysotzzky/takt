@@ -17,7 +17,7 @@ const validId = (value: unknown) => typeof value === "string" &&
   /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 
 async function profileRole(id: string, token: string) {
-  const response = await fetch(base + "/rest/v1/profiles?select=role,is_active&id=eq." + id, {
+  const response = await fetch(base + "/rest/v1/profiles?select=role,is_active,archived_at&id=eq." + id, {
     headers: {apikey: anonymousKey, Authorization: token},
   });
   if (!response.ok) throw new Error("profile_lookup");
@@ -37,7 +37,7 @@ async function handle(req: Request) {
   if (!profile?.is_active || profile.role !== "admin") return reply(403,{code:"admin_only"});
 
   const data = await req.json().catch(() => null);
-  if (!data || !["create","details","edit","block","restore","reset"].includes(data.action)) {
+  if (!data || !["create","details","edit","block","restore","reset","remove","unarchive"].includes(data.action)) {
     return reply(400,{code:"invalid"});
   }
   const action = data.action;
@@ -45,6 +45,17 @@ async function handle(req: Request) {
     if (!validId(data.id) || actor.id === data.id) return reply(400,{code:"employee_only"});
     const target = await profileRole(data.id,token);
     if (target?.role !== "employee") return reply(404,{code:"employee_only"});
+    if (action === "remove" && target.archived_at) return reply(200,{id:data.id});
+    if (Boolean(target.archived_at) !== (action === "unarchive")) {
+      return reply(409,{code:"refresh_team"});
+    }
+    if (action === "remove") {
+      const shifts = await fetch(base + "/rest/v1/shifts?select=id&ended_at=is.null&limit=1&employee_id=eq." + data.id, {
+        headers:{apikey:anonymousKey, Authorization:token},
+      });
+      if (!shifts.ok) return reply(503,{code:"unavailable"});
+      if ((await shifts.json()).length) return reply(409,{code:"open_shift"});
+    }
   }
 
   const update: Record<string,unknown> = {};
@@ -62,9 +73,11 @@ async function handle(req: Request) {
         new TextEncoder().encode(data.password).length > 72) return reply(400,{code:"password"});
     update.password = data.password;
   }
-  if (action === "block" || action === "restore") {
-    update.ban_duration = action === "block" ? "876000h" : "none";
-    update.app_metadata = {takt_access_revision:crypto.randomUUID()};
+  if (["block", "restore", "remove", "unarchive"].includes(action)) {
+    update.ban_duration = ["block", "remove"].includes(action) ? "876000h" : "none";
+    const metadata: Record<string,unknown> = {takt_access_revision:crypto.randomUUID()};
+    if (action === "remove" || action === "unarchive") metadata.takt_removed = action === "remove";
+    update.app_metadata = metadata;
   }
 
   const path = "/auth/v1/admin/users" + (action === "create" ? "" : "/" + data.id);

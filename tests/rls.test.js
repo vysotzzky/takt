@@ -180,4 +180,25 @@ test("Migracja izoluje dane oraz zdjęcia i pilnuje podstawowych reguł zmiany",
   assert.equal((await history(bob)).rows.length,1);
   await asAuthenticated(blocked);
   assert.equal((await history()).rows.length,0);
+
+  await db.exec("reset role");
+  const archive = (employee, removed) => db.query(
+    "update auth.users set raw_app_meta_data=$2,banned_until=$3 where id=$1",
+    [employee, {takt_removed:removed}, removed ? "infinity" : null]);
+  const open = await db.query("insert into public.shifts(employee_id) values($1) returning id", [alice]);
+  await assert.rejects(archive(alice,true), /cannot_archive_employee/);
+  await db.query("update public.shifts set ended_at=now() where id=$1", [open.rows[0].id]);
+  await archive(alice,true);
+  await asAuthenticated(alice);
+  assert.deepEqual(await results("select id as value from public.profiles"), []);
+  assert.deepEqual(await results("select name as value from storage.objects"), []);
+  await asAuthenticated(admin);
+  assert.deepEqual((await db.query("select is_active, archived_at is not null as removed from profiles where id=$1", [alice])).rows,
+    [{is_active:false,removed:true}]);
+  assert.equal((await history(alice)).rows.length,1);
+  await db.exec("reset role");
+  await archive(alice,false);
+  await asAuthenticated(alice);
+  assert.equal((await history()).rows.length,1);
+  assert.equal((await db.query("select archived_at from profiles where id=$1", [alice])).rows[0].archived_at,null);
 });

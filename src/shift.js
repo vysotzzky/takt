@@ -95,6 +95,11 @@ export function mountShift(section, client, user) {
       });
       render(current);
     } catch (error) {
+      if (error.message === "storage_timeout") {
+        note.textContent = "Urządzenie nie odpowiedziało. Ponów synchronizację, aby sprawdzić stan zmiany.";
+        retry.hidden = false;
+        return;
+      }
       try {
         const conflict = head && ["shift_changed","event_conflict","invalid_clock","invalid_event","event_discarded"].includes(error.message);
         const current = await accountState(user, conflict ? s => {
@@ -102,7 +107,7 @@ export function mountShift(section, client, user) {
           s.pending[0].conflict = true;
         } : undefined);
         render(current, "Nie udało się połączyć lub konto wymaga ponownego logowania. Ponów synchronizację.");
-      } catch { note.textContent = "Pamięć aplikacji jest niedostępna. Zezwól przeglądarce na zapis danych."; }
+      } catch { note.textContent = "Pamięć aplikacji jest niedostępna. Zezwól przeglądarce na zapis danych."; retry.hidden = false; }
     } finally {
       running = false;
       if (again) { again = false; sync(); }
@@ -156,7 +161,7 @@ function openProof(section, user, shiftId, onClose, onStored) {
   const signOut = section.querySelector("#sign-out");
   title.textContent = shiftId ? "Potwierdź koniec zmiany" : "Potwierdź początek zmiany";
   title.focus();
-  let stream, photo, coords, imageUrl, disposed = false, submitted = false;
+  let stream, photo, coords, imageUrl, confirmation, disposed = false, submitted = false;
   const request = crypto.randomUUID();
   const stopCamera = () => { stream?.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; video.hidden = true; };
   function dispose() {
@@ -166,7 +171,7 @@ function openProof(section, user, shiftId, onClose, onStored) {
   function close() { dispose(); onClose(); }
   window.addEventListener("pagehide", stopCamera);
   cancel.onclick = close;
-  function ready() { save.disabled = !(photo && coords); }
+  function ready() { save.disabled = submitted || !(photo && coords); }
   photoButton.onclick = async () => {
     photoButton.disabled = true; save.disabled = true;
     try {
@@ -187,7 +192,10 @@ function openProof(section, user, shiftId, onClose, onStored) {
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
         if (disposed) return;
         if (!blob || blob.size > 3145728) throw new Error("image_size");
-        photo = blob; if (imageUrl) URL.revokeObjectURL(imageUrl);
+        // Store JPEG bytes in IndexedDB without a separate Blob backing file.
+        photo = await blob.arrayBuffer();
+        if (disposed) return;
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
         imageUrl = URL.createObjectURL(blob); preview.src = imageUrl; preview.hidden = false;
         stopCamera(); photoButton.textContent = "Powtórz zdjęcie"; cameraStatus.textContent = "Zdjęcie gotowe."; ready();
       }
@@ -214,18 +222,29 @@ function openProof(section, user, shiftId, onClose, onStored) {
   save.onclick = async () => {
     if (!photo || !coords || save.disabled) return;
     submitted = true; save.disabled = true; photoButton.disabled = true; geoButton.disabled = true;
-    cancel.disabled = true; signOut.disabled = true; saveStatus.textContent = "Zapisywanie…";
+    const nav = section.querySelectorAll(".workspace-nav button");
+    nav.forEach(button => { button.disabled = true; });
+    cancel.disabled = true; signOut.disabled = true;
+    saveStatus.textContent = "Zapisuję potwierdzenie na urządzeniu…";
     try {
-      const current = await enqueue(user, {id:request, kind:shiftId ? "stop":"start", target:shiftId,
-        photo, lat:coords.latitude, lng:coords.longitude, accuracy:coords.accuracy, at:new Date().toISOString()});
+      confirmation ??= {id:request, kind:shiftId ? "stop":"start", target:shiftId,
+        photo, lat:coords.latitude, lng:coords.longitude, accuracy:coords.accuracy, at:new Date().toISOString()};
+      const current = await enqueue(user, confirmation);
       if (!disposed) { onStored(current); close(); }
     } catch (error) {
       if (disposed) return;
-      saveStatus.textContent = error.message === "shift_changed"
+      const changed = error.message === "shift_changed";
+      saveStatus.textContent = changed
         ? "Stan zmiany uległ zmianie. Anuluj formularz i sprawdź pulpit."
-        : "Brak miejsca na urządzeniu lub zapis jest zablokowany. Zwolnij miejsce i ponów.";
-      save.disabled = error.message === "shift_changed";
-    } finally { cancel.disabled = false; signOut.disabled = false; }
+        : error.message === "storage_timeout"
+        ? "Telefon nie potwierdził zapisu. Ponów zapis. Zdjęcie i godzina pozostają bez zmian."
+        : "Nie udało się zapisać danych na urządzeniu. Sprawdź wolne miejsce i ponów zapis.";
+      save.disabled = changed;
+      if (!changed) save.textContent = "Ponów zapis";
+    } finally {
+      nav.forEach(button => { button.disabled = false; });
+      cancel.disabled = false; signOut.disabled = false;
+    }
   };
   return dispose;
 }

@@ -1,33 +1,66 @@
 // One IndexedDB transaction updates a single employee's snapshot and ordered outbox.
+const storageTimeout = 8000;
 let database;
 function openStore() {
-  if (!database) database = new Promise((resolve, reject) => {
-    const req = indexedDB.open("takt-shifts-v1", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("accounts");
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => { database = null; reject(req.error); };
-  });
+  if (!database) {
+    const opening = new Promise((resolve, reject) => {
+      const req = indexedDB.open("takt-shifts-v1", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("accounts");
+      req.onsuccess = () => {
+        const db = req.result;
+        if (database !== opening) { db.close(); return; }
+        db.onclose = db.onversionchange = () => {
+          if (database === opening) database = null;
+          db.close();
+        };
+        resolve(db);
+      };
+      req.onerror = () => reject(req.error);
+    });
+    database = opening;
+  }
   return database;
 }
 
-export async function accountState(user, change) {
-  const db = await openStore();
+export function accountState(user, change) {
+  const opening = openStore();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction("accounts", change ? "readwrite" : "readonly");
-    const store = tx.objectStore("accounts");
-    const req = store.get(user);
-    let state, cause;
-    req.onsuccess = () => {
-      state = req.result || { known:false, last:null, pending:[], revision:0 };
-      if (change) {
+    let tx, db, state, cause, expired = false;
+    const reset = () => {
+      if (database === opening) database = null;
+      db?.close();
+    };
+    // An unanswered open/get/put must not lock the confirmation form indefinitely.
+    const timer = setTimeout(() => {
+      expired = true;
+      try { tx?.abort(); } catch { /* The commit may already have completed. */ }
+      reset();
+      reject(new Error("storage_timeout"));
+    }, storageTimeout);
+    opening.then(connection => {
+      if (expired) return;
+      db = connection;
+      tx = db.transaction("accounts", change ? "readwrite" : "readonly");
+      tx.oncomplete = () => { clearTimeout(timer); resolve(state); };
+      tx.onabort = () => {
+        clearTimeout(timer);
+        reject(cause || tx.error || new Error("storage_failed"));
+      };
+      const store = tx.objectStore("accounts");
+      const req = store.get(user);
+      req.onsuccess = () => {
+        if (expired) return;
+        state = req.result || {known:false, last:null, pending:[], revision:0};
+        if (!change) return;
         try {
           if (change(state) !== false) { state.revision++; store.put(state, user); }
         } catch (error) { cause = error; tx.abort(); }
-      }
-    };
-    tx.oncomplete = () => resolve(state);
-    tx.onabort = () => reject(cause || tx.error || new Error("storage_failed"));
-    tx.onerror = () => reject(tx.error);
+      };
+    }).catch(error => {
+      clearTimeout(timer);
+      reset();
+      reject(error);
+    });
   });
 }
 
@@ -43,7 +76,8 @@ const activeId = last => last && !last.ended_at ? last.id : null;
 
 export async function enqueue(user, event) {
   return accountState(user, state => {
-    if (state.pending.some(e => e.id === event.id)) return false;
+    if (state.pending.some(e => e.id === event.id) ||
+        state.last?.evidence?.some(e => e.request_id === event.id)) return false;
     const last = projected(state);
     const matchesStart = event.target?.startsWith("local:") && activeId(last) &&
       last.evidence.some(e => e.kind === "start" && "local:"+e.request_id === event.target);
@@ -57,7 +91,9 @@ export async function sendEvent(client, user, event) {
   if (existing.error) throw existing.error;
   if (existing.data) return existing.data.shift_id;
   const path = user + "/" + event.id + ".jpg";
-  const {error:upload} = await client.storage.from("takt-evidence").upload(path, event.photo, {contentType:"image/jpeg", upsert:false});
+  // Older queued confirmations already contain a Blob.
+  const jpeg = event.photo instanceof ArrayBuffer ? new Blob([event.photo], {type:"image/jpeg"}) : event.photo;
+  const {error:upload} = await client.storage.from("takt-evidence").upload(path, jpeg, {contentType:"image/jpeg", upsert:false});
   if (upload && !["409","Duplicate","ResourceAlreadyExists"].includes(String(upload.statusCode))
       && !["Duplicate","ResourceAlreadyExists"].includes(upload.code) && !/already exists/i.test(upload.message)) throw upload;
   const linked = event.target?.startsWith("local:");

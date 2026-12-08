@@ -82,3 +82,9 @@ Aby uruchomić kod z GitHuba za pomocą skryptów dla Windows, po uzupełnieniu 
 Po zbudowaniu aplikacji możesz powtórzyć test dwóch ról poleceniem `python scripts/test_offline.py --odbior`. Potrzebne są konta testowe i zmienne środowiskowe odczytywane przez [skrypt testowy](scripts/test_offline.py).
 
 Pierwsze logowanie, synchronizacja, historia i eksport wymagają połączenia z Supabase. Poziom dokładności lokalizacji zależy od urządzenia i jego uprawnień. Kolejka offline jest przypisana do konta, adresu aplikacji i profilu przeglądarki. Usunięcie danych przeglądarki przed synchronizacją może usunąć zdjęcia i wpisy oczekujące na wysłanie. Instalacja PWA i zgody na sprzęcie fizycznym wymagają jeszcze potwierdzenia dla docelowych modeli.
+
+### Kiedy zapis na telefonie trwa długo
+
+Po ośmiu sekundach bez odpowiedzi pamięci urządzenia wybierz **Ponów zapis** w tym samym formularzu. Aplikacja użyje tej samej godziny, zdjęcia, lokalizacji i identyfikatora. Jeśli widzisz już **oczekujące potwierdzenia**, wpis jest na urządzeniu. Przy dostępie do sieci wybierz **Ponów synchronizację** i sprawdź historię.
+
+Gdy po aktualizacji serwera Windows telefon nadal pokazuje starszy interfejs, dopisz `/telefon.html` do adresu HTTPS z okna serwera. Zachowaj ten sam adres IP, port i profil przeglądarki. Nie czyść danych witryny.

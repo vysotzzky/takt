@@ -22,6 +22,10 @@ MARKER = "/takt-wersja"
 
 class TaktHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
+        # Old service workers cache the root and /index.html. Keep the same
+        # origin (session and offline queue) when opening an updated build.
+        if self.path == "/telefon.html":
+            self.path = "/index.html"
         if self.path == MARKER:
             body = self.server.build_id
             self.send_response(200)
